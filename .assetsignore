@@ -1,0 +1,12 @@
+/.git/
+/.gitignore
+/.dev.vars*
+/.env*
+/.wrangler/
+/node_modules/
+/worker/
+/test/
+/README.md
+/package*.json
+/show.json
+/wrangler.jsonc

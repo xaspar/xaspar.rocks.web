@@ -1,0 +1,10 @@
+{
+  "id": "xaspar-live-demo",
+  "name": "XasPar LIVE – Demo-Show",
+  "songs": [
+    { "id": "nachtfahrt", "title": "Nachtfahrt" },
+    { "id": "funk-im-blut", "title": "Funk im Blut" },
+    { "id": "stadtlichter", "title": "Stadtlichter" },
+    { "id": "ferien", "title": "Ferienhaus" }
+  ]
+}

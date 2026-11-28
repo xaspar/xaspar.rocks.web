@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XasPar LIVE – Song-Voting</title>
+    <style>
+        :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+        body { margin: 0; background: #131313; color: #fff; }
+        main { max-width: 34rem; margin: auto; padding: 1.25rem; }
+        a { color: #f9acc6; }
+        #status { color: #ddd; }
+        ol { padding-inline-start: 1.8rem; }
+        li { margin-block: .5rem; }
+        .song {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) max-content max-content;
+            gap: .75rem;
+            align-items: center;
+            padding: .5rem .75rem;
+            background: #262626;
+            border-radius: .5rem;
+            overflow-wrap: anywhere;
+        }
+        button {
+            min-width: 48px;
+            min-height: 48px;
+            border: 1px solid #aaa;
+            border-radius: .5rem;
+            background: #181818;
+            color: #f9acc6;
+            font: inherit;
+        }
+        button:not(:disabled) { cursor: pointer; }
+        button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+        button:disabled { opacity: .65; }
+        .heart { font-size: 1.6rem; }
+    </style>
+    <script type="module" src="live.js"></script>
+</head>
+<body>
+    <main>
+        <a href="./">Zur Startseite</a>
+        <h1>XasPar LIVE</h1>
+        <h2 id="show-name"></h2>
+        <p>Du hast ein Herz. Tippe auf einen Song, um ihm dein Herz zu geben, oder tippe erneut, um es zurückzunehmen.</p>
+        <p id="status" role="status">Verbindung wird aufgebaut …</p>
+        <button id="reload" type="button" hidden>Seite neu laden</button>
+        <ol id="ranking" aria-label="Live-Ranking"></ol>
+        <noscript>Für das Live-Voting muss JavaScript aktiviert sein.</noscript>
+        <a href="datenschutz.html">Datenschutz</a>
+    </main>
+</body>
+</html>

@@ -1,6 +1,7 @@
 {
     "$schema": "node_modules/wrangler/config-schema.json",
     "name": "xaspar-rocks-web",
+    "main": "worker/live.js",
     "compatibility_date": "2026-11-27",
     "observability": {
       "enabled": true
@@ -8,5 +9,13 @@
     "assets": {
       "directory": "."
     },
-    "previews": {}
+    "durable_objects": {
+      "bindings": [{ "name": "VOTES", "class_name": "ShowVoting" }]
+    },
+    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ShowVoting"] }],
+    "previews": {
+      "durable_objects": {
+        "bindings": [{ "name": "VOTES", "class_name": "ShowVoting" }]
+      }
+    }
   }
