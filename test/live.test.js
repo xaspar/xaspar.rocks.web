@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { on, once } from 'node:events';
-import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -25,12 +25,9 @@ async function fixture(t) {
         await rm(root, { recursive: true, force: true });
     });
     await mkdir(join(root, 'worker'));
-    for (const [source, target] of [
-        ['../wrangler.jsonc', 'wrangler.jsonc'], ['../worker/live.js', join('worker', 'live.js')],
-        ['../.assetsignore', '.assetsignore'], ['../index.html', 'index.html'], ['../live.html', 'live.html'],
-    ]) {
-        await copyFile(new URL(source, import.meta.url), join(root, target));
-    }
+    await copyFile(new URL('../wrangler.jsonc', import.meta.url), join(root, 'wrangler.jsonc'));
+    await copyFile(new URL('../worker/live.js', import.meta.url), join(root, 'worker', 'live.js'));
+    await cp(new URL('../public/', import.meta.url), join(root, 'public'), { recursive: true });
 
     return async (show = demo) => {
         await worker?.stop();
@@ -99,7 +96,12 @@ test('two guests receive the live ranking and only their own selection', { timeo
     const server = await start();
     assert.match(await (await fetch(server.origin)).text(), /<a href="live\.html">XasPar LIVE<\/a>/);
     assert.match(await (await fetch(`${server.origin}/live.html`)).text(), /<h1>XasPar LIVE<\/h1>/);
+    for (const path of ['/live.js', '/script.js', '/styles.css', '/img/logo.xaspar.png', '/img/qr-code.xaspar.png',
+        '/datenschutz.html', '/impressum.html', '/print.html']) {
+        assert.equal((await fetch(`${server.origin}${path}`)).status, 200, path);
+    }
     assert.equal((await fetch(`${server.origin}/worker/live.js`)).status, 404);
+    assert.equal((await fetch(`${server.origin}/show.json`)).status, 404);
     const guestId = randomUUID();
     const alice = await joinShow(t, server, guestId);
     const bob = await joinShow(t, server);

@@ -1,6 +1,6 @@
 # XasPar LIVE
 
-Die bestehende Website wird unverändert als statische Dateien über Cloudflare Workers ausgeliefert. `/live.html` öffnet das Song-Voting (Wrangler leitet auf `/live` um). Die Live-API läuft im selben Worker. Wrangler bündelt den Worker; es gibt keinen separaten Frontend-Build.
+Cloudflare Workers liefert die statische Website aus [`public/`](./public/) aus. Die öffentlichen URLs enthalten kein `/public/`: `/live.html` öffnet das Song-Voting (Wrangler leitet auf `/live` um). Worker-Code, Show-Konfiguration und Tests bleiben außerhalb des öffentlichen Verzeichnisses. Die Live-API läuft im selben Worker. Wrangler bündelt den Worker; es gibt keinen separaten Frontend-Build.
 
 ## Show konfigurieren
 
