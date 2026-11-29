@@ -1,10 +1,21 @@
 {
-  "id": "xaspar-live-demo",
-  "name": "XasPar LIVE – Demo-Show",
+  "id": "xaspar-live-demo-15",
+  "name": "XasPar LIVE – Demo-Show mit 15 Songs",
   "songs": [
     { "id": "nachtfahrt", "title": "Nachtfahrt", "artist": "Mira Nachtwind" },
     { "id": "funk-im-blut", "title": "Funk im Blut", "artist": "Kollektiv Synkopa" },
     { "id": "stadtlichter", "title": "Stadtlichter", "artist": "Neonhafen" },
-    { "id": "ferien", "title": "Ferienhaus", "artist": "Juno Sommerfeld" }
+    { "id": "ferien", "title": "Ferienhaus", "artist": "Juno Sommerfeld" },
+    { "id": "kompass-aus-glas", "title": "Kompass aus Glas", "artist": "Lio Morgenrot" },
+    { "id": "regen-auf-vinyl", "title": "Regen auf Vinyl", "artist": "Plattenregen" },
+    { "id": "goldstaub-im-flur", "title": "Goldstaub im Flur", "artist": "Ada Goldfarn" },
+    { "id": "letzte-bahn", "title": "Letzte Bahn", "artist": "Gleistakt" },
+    { "id": "unter-strom", "title": "Unter Strom", "artist": "Voltveranda" },
+    { "id": "papiersonne", "title": "Papiersonne", "artist": "Nika Papiermond" },
+    { "id": "weit-hinaus", "title": "Weit hinaus", "artist": "Fernufer" },
+    { "id": "mitternachtsfunk", "title": "Mitternachtsfunk", "artist": "Funklaterne" },
+    { "id": "wolkenkino", "title": "Wolkenkino", "artist": "Elin Tauwind" },
+    { "id": "salz-auf-der-haut", "title": "Salz auf der Haut", "artist": "Mo Salzfeder" },
+    { "id": "wenn-der-morgen-kommt", "title": "Wenn der Morgen kommt", "artist": "Kollektiv Dämmerklang" }
   ]
 }

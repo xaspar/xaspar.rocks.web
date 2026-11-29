@@ -99,9 +99,10 @@ test('two guests receive the live ranking and only their own selection', { timeo
     const start = await fixture(t);
     const server = await start();
     assert.match(await (await fetch(server.origin)).text(), /<a href="live\.html">XasPar LIVE<\/a>/);
-    assert.match(await (await fetch(`${server.origin}/live.html`)).text(), /<h1>XasPar LIVE<\/h1>/);
+    assert.match(await (await fetch(`${server.origin}/live.html`)).text(),
+        /<h1><img\b[^>]*src="img\/logo\.xaspar\.live\.beams\.png"[^>]*alt="XasPar LIVE"[^>]*><\/h1>/);
     for (const path of ['/live.js', '/script.js', '/styles.css', '/img/logo.xaspar.png', '/img/qr-code.xaspar.png',
-        '/datenschutz.html', '/impressum.html', '/print.html']) {
+        '/img/logo.xaspar.live.beams.png', '/datenschutz.html', '/impressum.html', '/print.html']) {
         assert.equal((await fetch(`${server.origin}${path}`)).status, 200, path);
     }
     assert.equal((await fetch(`${server.origin}/worker/live.js`)).status, 404);

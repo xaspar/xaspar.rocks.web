@@ -10,7 +10,12 @@
         body { margin: 0; background: #030303; color: #fff; }
         main { max-width: 34rem; margin: auto; padding: 1.25rem; }
         a { color: #f9acc6; }
+        .live-logo { display: block; width: min(100%, 22rem); height: auto; margin-inline: auto; }
+        #voting-title { text-align: center; }
         #budget:not([hidden]) {
+            position: sticky;
+            inset-block-start: max(.5rem, env(safe-area-inset-top));
+            z-index: 1;
             display: grid;
             grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
             align-items: center;
@@ -29,7 +34,7 @@
         #budget-count { display: block; font-size: 1rem; }
         #feedback {
             position: fixed;
-            z-index: 1;
+            z-index: 2;
             inset-inline: 1rem;
             inset-block-end: max(1rem, env(safe-area-inset-bottom));
             max-width: 24rem;
@@ -123,8 +128,8 @@
 <body>
     <main>
         <a href="./">Zur Startseite</a>
-        <h1>XasPar LIVE</h1>
-        <h2 id="show-name"></h2>
+        <h1><img class="live-logo" src="img/logo.xaspar.live.beams.png" alt="XasPar LIVE" width="1774" height="887"></h1>
+        <h2 id="voting-title">Ihr bestimmt den nächsten Song</h2>
         <div id="budget" hidden>
             <strong>Deine Herzen</strong>
             <span id="budget-hearts" aria-hidden="true"></span>

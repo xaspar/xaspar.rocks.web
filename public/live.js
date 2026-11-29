@@ -157,7 +157,6 @@ async function connect() {
             showReloadNotice();
             return;
         }
-        document.querySelector('#show-name').textContent = show.name;
         for (let index = 0; index < show.heartLimit; index++) {
             budgetHearts.append(heartIcon.cloneNode(true));
         }
