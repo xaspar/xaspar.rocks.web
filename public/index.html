@@ -10,6 +10,8 @@
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="hamburger.css">
+    <script type="module" src="hamburger.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
@@ -23,12 +25,12 @@
     </nav>
 
     <!-- HAMBURGER MENU -->
-    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menü öffnen" aria-expanded="false">
+    <button class="hamburger-btn" id="hamburgerBtn" type="button" aria-label="Menü" aria-expanded="false" aria-controls="hamburgerNav">
         <span></span>
         <span></span>
         <span></span>
     </button>
-    <nav class="hamburger-nav" id="hamburgerNav" aria-hidden="true">
+    <nav class="hamburger-nav" id="hamburgerNav" aria-label="Hauptnavigation" aria-hidden="true" inert>
         <ul>
             <li><a href="#about" data-i18n="footer-about">Über XasPar</a></li>
             <li><a href="#performance" data-i18n="footer-performance">Performance</a></li>

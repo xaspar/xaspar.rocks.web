@@ -118,39 +118,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Hamburger menu
-    const hamburgerBtn = document.getElementById('hamburgerBtn');
-    const hamburgerNav = document.getElementById('hamburgerNav');
-    const hamburgerOverlay = document.getElementById('hamburgerOverlay');
-
-    if (hamburgerBtn) {
-        function openMenu() {
-            hamburgerBtn.classList.add('open');
-            hamburgerNav.classList.add('open');
-            hamburgerOverlay.classList.add('open');
-            hamburgerBtn.setAttribute('aria-expanded', 'true');
-            hamburgerNav.setAttribute('aria-hidden', 'false');
-        }
-
-        function closeMenu() {
-            hamburgerBtn.classList.remove('open');
-            hamburgerNav.classList.remove('open');
-            hamburgerOverlay.classList.remove('open');
-            hamburgerBtn.setAttribute('aria-expanded', 'false');
-            hamburgerNav.setAttribute('aria-hidden', 'true');
-        }
-
-        hamburgerBtn.addEventListener('click', function () {
-            this.classList.contains('open') ? closeMenu() : openMenu();
-        });
-
-        hamburgerOverlay.addEventListener('click', closeMenu);
-
-        hamburgerNav.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', closeMenu);
-        });
-    }
-
     // Scroll to top button
     const scrollTopBtn = document.getElementById('scrollTopBtn');
     if (scrollTopBtn) {

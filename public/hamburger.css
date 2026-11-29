@@ -1,0 +1,82 @@
+.hamburger-btn {
+    position: fixed;
+    top: var(--spacing-md, 1.5rem);
+    left: var(--spacing-md, 1.5rem);
+    z-index: 1001;
+    background: rgba(11, 11, 16, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--bg-soft-charcoal);
+    border-radius: var(--radius-md, 0.5rem);
+    padding: 0.5rem 0.625rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.hamburger-btn span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background-color: var(--text-primary, #f4f4f4);
+    border-radius: 2px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.hamburger-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger-btn.open span:nth-child(2) { opacity: 0; }
+.hamburger-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.hamburger-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 3, 3, 0.75);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.hamburger-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.hamburger-nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    box-sizing: border-box;
+    width: min(320px, 85vw);
+    background: var(--bg-elevated-dark);
+    border-right: 1px solid var(--bg-soft-charcoal);
+    z-index: 1000;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    padding: var(--spacing-2xl, 4rem) var(--spacing-xl, 3rem);
+    display: flex;
+    align-items: center;
+    overflow-y: auto;
+}
+
+.hamburger-nav ul {
+    list-style: none;
+    padding: 0;
+    margin: auto 0;
+    width: 100%;
+}
+
+.hamburger-nav li { margin-bottom: var(--spacing-lg, 2rem); }
+
+.hamburger-nav a {
+    font-family: var(--font-display, 'Montserrat', sans-serif);
+    font-size: clamp(1.5rem, 5vw, 2rem);
+    font-weight: 800;
+    line-height: 1.6;
+    color: var(--text-primary, #f4f4f4);
+    text-decoration: none;
+    transition: color 0.2s ease;
+    display: block;
+}
+
+.hamburger-nav a:hover { color: var(--accent-gold, #ecbf7c); }
+.hamburger-nav.open { transform: translateX(0); }

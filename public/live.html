@@ -6,6 +6,8 @@
     <title>XasPar LIVE – Song-Voting</title>
     <link rel="stylesheet" href="card-background.css">
     <link rel="stylesheet" href="live-layout.css">
+    <link rel="stylesheet" href="hamburger.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap">
     <style>
         a { color: #f9acc6; }
         .live-logo { display: block; width: min(100%, 22rem); height: auto; margin-inline: auto; }
@@ -49,7 +51,7 @@
         #feedback-close { position: absolute; inset-block-start: .5rem; inset-inline-end: .75rem; }
         #status-detail { margin: 0 0 .5rem; color: #ddd; font-size: .875rem; }
         #reload { margin-bottom: .5rem; }
-        button {
+        main button {
             min-width: 48px;
             min-height: 48px;
             border: 1px solid #aaa;
@@ -58,9 +60,9 @@
             color: #f9acc6;
             font: inherit;
         }
-        button:not(:disabled) { cursor: pointer; }
-        button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-        button:disabled { opacity: .65; }
+        main button:not(:disabled) { cursor: pointer; }
+        main button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+        main button:disabled { opacity: .65; }
         .heart-vote {
             display: grid;
             place-items: center;
@@ -71,10 +73,25 @@
         .heart-vote[aria-disabled="true"] { cursor: default; opacity: .65; }
     </style>
     <script type="module" src="live.js"></script>
+    <script type="module" src="hamburger.js"></script>
 </head>
 <body>
+    <button class="hamburger-btn" id="hamburgerBtn" type="button" aria-label="Menü" aria-expanded="false" aria-controls="hamburgerNav">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+    <nav class="hamburger-nav" id="hamburgerNav" aria-label="Hauptnavigation" aria-hidden="true" inert>
+        <ul>
+            <li><a href="./#about">Über XasPar</a></li>
+            <li><a href="./#performance">Performance</a></li>
+            <li><a href="./#gallery">Galerie</a></li>
+            <li><a href="live.html" aria-current="page">XasPar LIVE</a></li>
+            <li><a href="./#connect">Kontakt</a></li>
+        </ul>
+    </nav>
+    <div class="hamburger-overlay" id="hamburgerOverlay"></div>
     <main>
-        <a href="./">Zur Startseite</a>
         <h1><img class="live-logo" src="img/logo.xaspar.live.beams.png" alt="XasPar LIVE" width="1774" height="887"></h1>
         <h2 id="voting-title">Ihr bestimmt den nächsten Song</h2>
         <div id="budget" hidden>
