@@ -10,7 +10,7 @@ Bearbeite [`show.json`](./show.json):
 - `name`: Anzeigename der Show.
 - `songs`: Mindestens ein Song mit je einer eindeutigen, stabilen `id` und einem `title`. IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen, beginnen alphanumerisch und sind maximal 64 Zeichen lang. Bei Gleichstand zählt die Reihenfolge im Array.
 
-Frontend und Backend beziehen die Konfiguration aus derselben Datei. Nach einem Deployment mit geänderter Konfiguration erkennen geöffnete Seiten die Änderung beim Wiederverbinden oder bei der regelmäßigen Prüfung (bei aktiver Seite etwa alle 30 Sekunden) und bitten um einen Reload. Änderungen an Titeln oder Reihenfolge setzen Stimmen nicht zurück. Entfernte Songs werden nicht mehr angezeigt; ihre alten Stimmen bleiben gespeichert, solange die Show-ID dieselbe bleibt.
+Frontend und Backend beziehen die Konfiguration aus derselben Datei. Nach einem Deployment mit geänderter Konfiguration erkennen geöffnete Seiten die Änderung beim Wiederverbinden oder bei der regelmäßigen Prüfung (bei aktiver Seite etwa alle 30 Sekunden) und bitten um einen Reload. Änderungen an Titeln oder Reihenfolge setzen Herzen nicht zurück. Wird ein Song entfernt, werden seine Herzen gelöscht und für die betroffenen Gäste wieder frei.
 
 ## Lokal testen
 
@@ -23,7 +23,7 @@ npm test
 npm run dev
 ```
 
-`npm run build` bündelt den Worker als Dry-Run, ohne etwas zu deployen. Öffne anschließend <http://localhost:8787/live.html> in zwei unterschiedlichen Browserprofilen, z. B. normal und privat. Vergib in einem Profil ein Herz, wechsle den Song und tippe erneut, um die Stimme zurückzunehmen. Beide Profile sehen das Ranking, aber nur das abstimmende Profil sieht sein gefülltes Herz. Nach einem Reload bleibt die eigene Auswahl erhalten. Zwei normale Tabs desselben Profils teilen sich absichtlich eine Gastkennung.
+`npm run build` bündelt den Worker als Dry-Run, ohne etwas zu deployen. Öffne anschließend <http://localhost:8787/live.html> in zwei unterschiedlichen Browserprofilen, z. B. normal und privat. Vergib in einem Profil mit **+** drei Herzen an denselben Song. Nimm mit **−** ein Herz zurück und vergib es an einen anderen Song. Beide Profile sehen das Ranking, aber nur das abstimmende Profil sieht die eigene Verteilung und die noch freien Herzen. Nach einem Reload bleibt die Auswahl erhalten. Zwei normale Tabs desselben Profils teilen sich absichtlich eine Gastkennung und dasselbe Budget.
 
 Der lokale Worker speichert Votes standardmäßig unter `.wrangler/state`. `npm test` startet eigene lokale Worker mit temporärem SQLite-Speicher, unabhängig von deiner Demo-Show oder deinen lokalen Teststimmen.
 
@@ -39,11 +39,11 @@ Push zuerst auf einen Testbranch und öffne `/live.html` auf der Preview-URL, um
 
 ## Grenzen der Gastkennung
 
-Die Regel lautet **eine Stimme pro Gastkennung und Show**, nicht pro Person. Die zufällige Kennung liegt im Browser in `localStorage` und wird an den Worker gesendet, um die eigene Auswahl wiederzufinden. Andere Gäste bekommen nur Gesamtzahlen. Andere Browserprofile oder Geräte, gelöschte Browserdaten und gezielt erzeugte Kennungen können zusätzliche Stimmen ermöglichen. Ohne lokalen Speicher ist Voting nicht verfügbar. Es gibt in dieser Version keinen Login und keinen Manipulationsschutz.
+Die Regel lautet **bis zu drei Herzen pro Gastkennung und Show**, nicht pro Person. Alle drei Herzen dürfen an denselben Song gehen. Stimmen aus der früheren Ein-Herz-Version werden beim ersten Zugriff auf die Show automatisch zu je einem vergebenen Herz. Die zufällige Kennung liegt im Browser in `localStorage` und wird an den Worker gesendet, um die eigene Auswahl wiederzufinden. Andere Gäste bekommen nur Gesamtzahlen. Andere Browserprofile oder Geräte, gelöschte Browserdaten und gezielt erzeugte Kennungen können zusätzliche Herzen ermöglichen. Ohne lokalen Speicher ist Voting nicht verfügbar. Es gibt in dieser Version keinen Login und keinen Manipulationsschutz.
 
 ## Ausgeführte Prüfungen
 
 - `npm run build`: erfolgreich, inklusive SQLite-Durable-Object-Binding im Wrangler-Dry-Run.
-- `npm test`: 5 Prüfungen inklusive Teiltests erfolgreich. Zwei WebSocket-Clients prüften Vergabe, Rangfolge und Gleichstand, private Auswahl, Wechsel, Rücknahme, ungültige Song-ID und Wiederbeitritt. Ein lokaler Worker-Neustart mit geänderter Konfiguration prüfte den Reload-Code, den Erhalt der Stimmen unter derselben Show-ID und die Trennung unter einer neuen ID.
-- Lokaler Browser-Smoke-Test bei 360 px: Voting, Ranking, Reload und Entfernen der Stimme; nach erzwungenem Verbindungsabbruch Wiederverbindung mit Ranking und eigener Auswahl; Reload-Hinweis und gesperrte Herzen bei simulierter Konfigurationsänderung. Die statische Startseite und die Live-Seite waren weiterhin erreichbar.
+- `npm test`: 6 Prüfungen inklusive Teiltests erfolgreich. WebSocket-Clients prüften mehrere Herzen pro Song, das atomare Limit bei parallelen Anfragen, Rücknahme und Umverteilung, Live-Ranking, private Auswahl und Wiederbeitritt. Lokale Worker-Neustarts prüften die Migration einer alten Stimme, den Reload-Code und die Trennung verschiedener Show-IDs.
+- Lokaler Browser-Smoke-Test bei 360 px: drei Herzen für denselben Song, gesperrte Plus-Schaltflächen bei ausgeschöpftem Budget, erhaltene Auswahl nach Reload, Rücknahme und Umverteilung.
 - Offen: Smoke-Test auf einer echten Cloudflare-Preview und in Produktion, inklusive Prüfung der Namespace-Trennung im Cloudflare-Konto. Es wurde nichts deployt.

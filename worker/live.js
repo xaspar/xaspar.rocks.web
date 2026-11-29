@@ -13,9 +13,11 @@ if (!validId(show.id) || !validLabel(show.name) || !Array.isArray(show.songs)
 const songIds = new Set(show.songs.map(song => song.id));
 if (songIds.size !== show.songs.length) throw new Error('Duplicate song IDs in show.json');
 
+const protocol = 2;
+const heartLimit = 3;
 let revision;
 function showRevision() {
-    return revision ??= crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(show)))
+    return revision ??= crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify({ show, protocol, heartLimit })))
         .then(hash => Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join(''));
 }
 
@@ -27,7 +29,7 @@ export default {
         }
         if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
         if (url.pathname === '/api/live/show') {
-            return Response.json({ ...show, revision: await showRevision() }, {
+            return Response.json({ ...show, protocol, heartLimit, revision: await showRevision() }, {
                 headers: { 'Cache-Control': 'no-store' },
             });
         }
@@ -49,7 +51,18 @@ export class ShowVoting extends DurableObject {
     constructor(ctx, env) {
         super(ctx, env);
         this.sql = ctx.storage.sql;
-        this.sql.exec('CREATE TABLE IF NOT EXISTS votes (guest_id TEXT PRIMARY KEY, song_id TEXT NOT NULL)');
+        ctx.storage.transactionSync(() => {
+            this.sql.exec(`CREATE TABLE IF NOT EXISTS hearts (
+                guest_id TEXT NOT NULL, song_id TEXT NOT NULL, amount INTEGER NOT NULL CHECK (amount > 0),
+                PRIMARY KEY (guest_id, song_id)
+            )`);
+            if (this.sql.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'votes'").toArray().length) {
+                this.sql.exec('INSERT INTO hearts (guest_id, song_id, amount) SELECT guest_id, song_id, 1 FROM votes');
+                this.sql.exec('DROP TABLE votes');
+            }
+            this.sql.exec('DELETE FROM hearts WHERE song_id NOT IN (SELECT value FROM json_each(?))',
+                JSON.stringify([...songIds]));
+        });
         ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     }
 
@@ -60,11 +73,34 @@ export class ShowVoting extends DurableObject {
     }
 
     ranking() {
-        const counts = new Map(this.sql.exec('SELECT song_id, COUNT(*) AS votes FROM votes GROUP BY song_id')
+        const counts = new Map(this.sql.exec('SELECT song_id, SUM(amount) AS votes FROM hearts GROUP BY song_id')
             .toArray().map(row => [row.song_id, row.votes]));
         // Stable sort preserves show.json order for ties.
         return show.songs.map(({ id }) => ({ id, votes: counts.get(id) ?? 0 }))
             .sort((a, b) => b.votes - a.votes);
+    }
+
+    selection(guestId) {
+        const hearts = Object.fromEntries(this.sql.exec(
+            'SELECT song_id, amount FROM hearts WHERE guest_id = ?', guestId
+        ).toArray().map(row => [row.song_id, row.amount]));
+        return { hearts, remaining: heartLimit - Object.values(hearts).reduce((sum, amount) => sum + amount, 0) };
+    }
+
+    adjustHearts(guestId, songId, delta) {
+        return this.ctx.storage.transactionSync(() => {
+            const { hearts, remaining } = this.selection(guestId);
+            const amount = Object.hasOwn(hearts, songId) ? hearts[songId] : 0;
+            if (delta === 1 && remaining === 0) return 'limit';
+            if (delta === -1 && amount === 0) return 'empty';
+            if (amount + delta === 0) {
+                this.sql.exec('DELETE FROM hearts WHERE guest_id = ? AND song_id = ?', guestId, songId);
+            } else {
+                this.sql.exec(`INSERT INTO hearts (guest_id, song_id, amount) VALUES (?, ?, ?)
+                    ON CONFLICT(guest_id, song_id) DO UPDATE SET amount = excluded.amount`, guestId, songId, amount + delta);
+            }
+            return null;
+        });
     }
 
     async webSocketMessage(socket, message) {
@@ -84,29 +120,28 @@ export class ShowVoting extends DurableObject {
         const currentRevision = await showRevision();
         const guest = socket.deserializeAttachment();
         if (guest ? guest.revision !== currentRevision
-            : payload?.type === 'join' && payload.revision !== currentRevision) {
+            : payload?.type === 'join' && (payload.protocol !== protocol || payload.revision !== currentRevision)) {
             socket.close(4001, 'Show changed');
             return;
         }
         if (!guest && payload?.type === 'join' && validGuest(payload.guestId)) {
             const { guestId } = payload;
             socket.serializeAttachment({ guestId, revision: currentRevision });
-            const selected = this.sql.exec('SELECT song_id FROM votes WHERE guest_id = ?', guestId).toArray()[0];
             send(socket, 'ranking', { ranking: this.ranking() });
-            send(socket, 'selection', { songId: songIds.has(selected?.song_id) ? selected.song_id : null });
+            send(socket, 'selection', this.selection(guestId));
             return;
         }
-        if (!guest || payload?.type !== 'vote' || (payload.songId !== null && !songIds.has(payload.songId))) {
+        if (!guest || payload?.type !== 'vote' || !songIds.has(payload.songId)
+            || (payload.delta !== 1 && payload.delta !== -1)) {
             socket.close(1008, 'Invalid vote request');
             return;
         }
 
-        const { songId } = payload;
-        if (songId === null) {
-            this.sql.exec('DELETE FROM votes WHERE guest_id = ?', guest.guestId);
-        } else {
-            this.sql.exec(`INSERT INTO votes (guest_id, song_id) VALUES (?, ?)
-                ON CONFLICT(guest_id) DO UPDATE SET song_id = excluded.song_id`, guest.guestId, songId);
+        const rejection = this.adjustHearts(guest.guestId, payload.songId, payload.delta);
+        const selection = this.selection(guest.guestId);
+        if (rejection) {
+            send(socket, 'selection', { ...selection, acknowledged: true, rejection });
+            return;
         }
 
         const ranking = this.ranking();
@@ -118,7 +153,9 @@ export class ShowVoting extends DurableObject {
                 continue;
             }
             send(peer, 'ranking', { ranking });
-            if (recipient.guestId === guest.guestId) send(peer, 'selection', { songId });
+            if (recipient.guestId === guest.guestId) {
+                send(peer, 'selection', peer === socket ? { ...selection, acknowledged: true } : selection);
+            }
         }
     }
 

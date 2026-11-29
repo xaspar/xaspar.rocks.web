@@ -14,7 +14,7 @@
         li { margin-block: .5rem; }
         .song {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) max-content max-content;
+            grid-template-columns: minmax(0, 1fr) max-content;
             gap: .75rem;
             align-items: center;
             padding: .5rem .75rem;
@@ -34,7 +34,8 @@
         button:not(:disabled) { cursor: pointer; }
         button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
         button:disabled { opacity: .65; }
-        .heart { font-size: 1.6rem; }
+        .heart-controls { grid-column: 1 / -1; display: flex; align-items: center; gap: .75rem; }
+        .heart-controls button { font-size: 1.25rem; }
     </style>
     <script type="module" src="live.js"></script>
 </head>
@@ -43,7 +44,9 @@
         <a href="./">Zur Startseite</a>
         <h1>XasPar LIVE</h1>
         <h2 id="show-name"></h2>
-        <p>Du hast ein Herz. Tippe auf einen Song, um ihm dein Herz zu geben, oder tippe erneut, um es zurückzunehmen.</p>
+        <p>Du hast drei Herzen pro Show. Mit + vergibst du ein Herz, mit − holst du es zurück. Alle drei Herzen dürfen an denselben Song gehen.</p>
+        <p id="budget" aria-live="polite"></p>
+        <p id="feedback" role="status" hidden></p>
         <p id="status" role="status">Verbindung wird aufgebaut …</p>
         <button id="reload" type="button" hidden>Seite neu laden</button>
         <ol id="ranking" aria-label="Live-Ranking"></ol>
