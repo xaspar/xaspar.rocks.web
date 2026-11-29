@@ -13,7 +13,7 @@ if (!validId(show.id) || !validLabel(show.name) || !Array.isArray(show.songs)
 const songIds = new Set(show.songs.map(song => song.id));
 if (songIds.size !== show.songs.length) throw new Error('Duplicate song IDs in show.json');
 
-const protocol = 2;
+const protocol = 5;
 const heartLimit = 3;
 let revision;
 function showRevision() {
@@ -87,19 +87,18 @@ export class ShowVoting extends DurableObject {
         return { hearts, remaining: heartLimit - Object.values(hearts).reduce((sum, amount) => sum + amount, 0) };
     }
 
-    adjustHearts(guestId, songId, delta) {
+    cycleHeart(guestId, songId) {
         return this.ctx.storage.transactionSync(() => {
             const { hearts, remaining } = this.selection(guestId);
             const amount = Object.hasOwn(hearts, songId) ? hearts[songId] : 0;
-            if (delta === 1 && remaining === 0) return 'limit';
-            if (delta === -1 && amount === 0) return 'empty';
-            if (amount + delta === 0) {
+            if (remaining === 0) {
+                if (amount === 0) return false;
                 this.sql.exec('DELETE FROM hearts WHERE guest_id = ? AND song_id = ?', guestId, songId);
             } else {
                 this.sql.exec(`INSERT INTO hearts (guest_id, song_id, amount) VALUES (?, ?, ?)
-                    ON CONFLICT(guest_id, song_id) DO UPDATE SET amount = excluded.amount`, guestId, songId, amount + delta);
+                    ON CONFLICT(guest_id, song_id) DO UPDATE SET amount = excluded.amount`, guestId, songId, amount + 1);
             }
-            return null;
+            return true;
         });
     }
 
@@ -131,16 +130,15 @@ export class ShowVoting extends DurableObject {
             send(socket, 'selection', this.selection(guestId));
             return;
         }
-        if (!guest || payload?.type !== 'vote' || !songIds.has(payload.songId)
-            || (payload.delta !== 1 && payload.delta !== -1)) {
+        if (!guest || payload?.type !== 'cycle-vote' || !songIds.has(payload.songId)) {
             socket.close(1008, 'Invalid vote request');
             return;
         }
 
-        const rejection = this.adjustHearts(guest.guestId, payload.songId, payload.delta);
+        const changed = this.cycleHeart(guest.guestId, payload.songId);
         const selection = this.selection(guest.guestId);
-        if (rejection) {
-            send(socket, 'selection', { ...selection, acknowledged: true, rejection });
+        if (!changed) {
+            send(socket, 'selection', { ...selection, acknowledged: true, rejection: 'limit' });
             return;
         }
 

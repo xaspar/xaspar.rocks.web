@@ -1,0 +1,8 @@
+:root {
+    --bg-elevated-dark: #0B0B10;
+    --bg-soft-charcoal: #17171F;
+}
+
+.benefit-card, .live-ranking {
+    background: linear-gradient(135deg, var(--bg-elevated-dark), var(--bg-soft-charcoal));
+}

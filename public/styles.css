@@ -3,11 +3,11 @@
    Color Palette: Urban Dark + Gold/Neon Accents
    ============================================= */
 
+@import url("card-background.css");
+
 :root {
     /* Color Palette */
     --bg-night-black: #030303;
-    --bg-elevated-dark: #0B0B10;
-    --bg-soft-charcoal: #17171F;
     --text-primary: #F4F4F4;
     --text-secondary: #B8B8C3;
     --accent-gold: #ECBF7C;
@@ -232,7 +232,6 @@ section[id] {
 }
 
 .benefit-card {
-    background: linear-gradient(135deg, var(--bg-elevated-dark), var(--bg-soft-charcoal));
     padding: var(--spacing-lg);
     border-radius: var(--radius-lg);
     border: 1px solid var(--bg-soft-charcoal);

@@ -73,7 +73,7 @@ async function openClient(t, origin) {
 
 async function joinShow(t, server, guestId = randomUUID()) {
     const client = await openClient(t, server.origin);
-    client.send('join', { guestId, protocol: 2, revision: server.show.revision });
+    client.send('join', { guestId, protocol: 5, revision: server.show.revision });
     return client;
 }
 
@@ -112,64 +112,65 @@ test('two guests receive the live ranking and only their own selection', { timeo
     await expectSnapshot(alice, empty, noHearts);
     await expectSnapshot(bob, empty, noHearts);
 
-    alice.send('vote', { songId: second, delta: 1 });
+    alice.send('cycle-vote', { songId: second });
     const secondLeads = ranking([second, 1], [first, 0], [third, 0]);
     await expectSnapshot(alice, secondLeads, selection({ [second]: 1 }, 2, ack));
     assert.deepEqual(await bob.next(), secondLeads);
     bob.ping();
     assert.equal(await bob.next(), 'pong');
 
-    bob.send('vote', { songId: first, delta: 1 });
+    bob.send('cycle-vote', { songId: first });
     const tied = ranking([first, 1], [second, 1], [third, 0]);
     await expectSnapshot(bob, tied, selection({ [first]: 1 }, 2, ack));
     assert.deepEqual(await alice.next(), tied);
 
     const reloadedAlice = await joinShow(t, server, guestId);
     await expectSnapshot(reloadedAlice, tied, selection({ [second]: 1 }, 2));
-    reloadedAlice.send('vote', { songId: second, delta: 1 });
+    reloadedAlice.send('cycle-vote', { songId: second });
     const stacked = ranking([second, 2], [first, 1], [third, 0]);
     await expectSnapshot(reloadedAlice, stacked, selection({ [second]: 2 }, 1, ack));
     await expectSnapshot(alice, stacked, selection({ [second]: 2 }, 1));
     assert.deepEqual(await bob.next(), stacked);
 
-    alice.send('vote', { songId: second, delta: 1 });
-    reloadedAlice.send('vote', { songId: second, delta: 1 });
+    alice.send('cycle-vote', { songId: second });
+    reloadedAlice.send('cycle-vote', { songId: second });
     const full = ranking([second, 3], [first, 1], [third, 0]);
+    const reset = ranking([first, 1], [second, 0], [third, 0]);
     assert.deepEqual(await bob.next(), full);
-    const outcomes = [];
+    assert.deepEqual(await bob.next(), reset);
+    const firstAcknowledgements = [];
     for (const client of [alice, reloadedAlice]) {
         assert.deepEqual(await client.next(), full);
-        const broadcast = await client.next();
-        assert.deepEqual(broadcast, selection({ [second]: 3 }, 0, broadcast.acknowledged ? ack : undefined));
-        if (broadcast.acknowledged) outcomes.push('accepted');
-        else {
-            assert.deepEqual(await client.next(), selection({ [second]: 3 }, 0, { ...ack, rejection: 'limit' }));
-            outcomes.push('rejected');
-        }
+        const filled = await client.next();
+        const acknowledgedFill = filled.acknowledged === true;
+        firstAcknowledgements.push(acknowledgedFill);
+        assert.deepEqual(filled, selection({ [second]: 3 }, 0, acknowledgedFill ? ack : undefined));
+        await expectSnapshot(client, reset, selection({}, 3, acknowledgedFill ? undefined : ack));
     }
-    assert.deepEqual(outcomes.sort(), ['accepted', 'rejected']);
+    assert.deepEqual(firstAcknowledgements.sort(), [false, true]);
 
-    alice.send('vote', { songId: first, delta: -1 });
-    assert.deepEqual(await alice.next(), selection({ [second]: 3 }, 0, { ...ack, rejection: 'empty' }));
-    alice.send('vote', { songId: first, delta: 1 });
-    assert.deepEqual(await alice.next(), selection({ [second]: 3 }, 0, { ...ack, rejection: 'limit' }));
+    async function click(songId, expectedRanking, hearts, remaining) {
+        alice.send('cycle-vote', { songId });
+        await expectSnapshot(alice, expectedRanking, selection(hearts, remaining, ack));
+        await expectSnapshot(reloadedAlice, expectedRanking, selection(hearts, remaining));
+        assert.deepEqual(await bob.next(), expectedRanking);
+    }
 
-    alice.send('vote', { songId: second, delta: -1 });
-    await expectSnapshot(alice, stacked, selection({ [second]: 2 }, 1, ack));
-    await expectSnapshot(reloadedAlice, stacked, selection({ [second]: 2 }, 1));
-    assert.deepEqual(await bob.next(), stacked);
+    const both = { [first]: 1, [second]: 2 };
+    const firstLeads = ranking([first, 2], [second, 0], [third, 0]);
+    const sharedLead = ranking([first, 2], [second, 2], [third, 0]);
+    await click(first, firstLeads, { [first]: 1 }, 2);
+    await click(second, ranking([first, 2], [second, 1], [third, 0]), { [first]: 1, [second]: 1 }, 1);
+    await click(second, sharedLead, both, 0);
 
-    alice.send('vote', { songId: first, delta: 1 });
-    const distributed = ranking([first, 2], [second, 2], [third, 0]);
-    const both = { [second]: 2, [first]: 1 };
-    await expectSnapshot(alice, distributed, selection(both, 0, ack));
-    await expectSnapshot(reloadedAlice, distributed, selection(both, 0));
-    assert.deepEqual(await bob.next(), distributed);
+    alice.send('cycle-vote', { songId: third });
+    assert.deepEqual(await alice.next(), selection(both, 0, { ...ack, rejection: 'limit' }));
+    await click(second, firstLeads, { [first]: 1 }, 2);
 
     const closed = alice.closed();
-    alice.send('vote', { songId: 'not-in-show', delta: 1 });
+    alice.send('cycle-vote', { songId: 'not-in-show' });
     assert.equal((await closed)[0].code, 1008);
-    await expectSnapshot(await joinShow(t, server, guestId), distributed, selection(both, 0));
+    await expectSnapshot(await joinShow(t, server, guestId), firstLeads, selection({ [first]: 1 }, 2));
 });
 
 test('a configuration change requests a reload; a new show ID starts empty', { timeout: 60000 }, async t => {
@@ -183,7 +184,7 @@ test('a configuration change requests a reload; a new show ID starts empty', { t
         oldRevision = server.show.revision;
         const client = await joinShow(stage, server, guestId);
         await expectSnapshot(client, empty, noHearts);
-        client.send('vote', { songId: third, delta: 1 });
+        client.send('cycle-vote', { songId: third });
         await expectSnapshot(client, voted, selection({ [third]: 1 }, 2, ack));
     });
 
@@ -192,7 +193,7 @@ test('a configuration change requests a reload; a new show ID starts empty', { t
         assert.notEqual(server.show.revision, oldRevision);
         const staleClient = await openClient(stage, server.origin);
         const closed = staleClient.closed();
-        staleClient.send('join', { guestId, protocol: 2, revision: oldRevision });
+        staleClient.send('join', { guestId, protocol: 5, revision: oldRevision });
         assert.equal((await closed)[0].code, 4001);
         await expectSnapshot(await joinShow(stage, server, guestId), voted, selection({ [third]: 1 }, 2));
     });
@@ -226,8 +227,12 @@ test('a legacy vote becomes one heart and the legacy client is asked to reload',
     const closed = stale.closed();
     stale.send('join', { guestId, revision: server.show.revision });
     assert.equal((await closed)[0].code, 4001);
+    const previous = await openClient(t, server.origin);
+    const previousClosed = previous.closed();
+    previous.send('join', { guestId, protocol: 4, revision: server.show.revision });
+    assert.equal((await previousClosed)[0].code, 4001);
     const client = await joinShow(t, server, guestId);
     await expectSnapshot(client, ranking([first, 1], [second, 0], [third, 0]), selection({ [first]: 1 }, 2));
-    client.send('vote', { songId: first, delta: -1 });
-    await expectSnapshot(client, empty, selection({}, 3, ack));
+    client.send('cycle-vote', { songId: first });
+    await expectSnapshot(client, ranking([first, 2], [second, 0], [third, 0]), selection({ [first]: 2 }, 1, ack));
 });

@@ -2,9 +2,9 @@
   "id": "xaspar-live-demo",
   "name": "XasPar LIVE – Demo-Show",
   "songs": [
-    { "id": "nachtfahrt", "title": "Nachtfahrt" },
-    { "id": "funk-im-blut", "title": "Funk im Blut" },
-    { "id": "stadtlichter", "title": "Stadtlichter" },
-    { "id": "ferien", "title": "Ferienhaus" }
+    { "id": "nachtfahrt", "title": "Nachtfahrt", "artist": "Mira Nachtwind" },
+    { "id": "funk-im-blut", "title": "Funk im Blut", "artist": "Kollektiv Synkopa" },
+    { "id": "stadtlichter", "title": "Stadtlichter", "artist": "Neonhafen" },
+    { "id": "ferien", "title": "Ferienhaus", "artist": "Juno Sommerfeld" }
   ]
 }

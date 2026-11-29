@@ -1,11 +1,17 @@
 const status = document.querySelector('#status');
+const statusDetail = document.querySelector('#status-detail');
 const budget = document.querySelector('#budget');
+const budgetHearts = document.querySelector('#budget-hearts');
+const budgetCount = document.querySelector('#budget-count');
 const feedback = document.querySelector('#feedback');
 const list = document.querySelector('#ranking');
+const entry = document.querySelector('#ranking-entry');
+const heartIcon = document.querySelector('#heart-icon').content.firstElementChild;
 const reload = document.querySelector('#reload');
 const rows = new Map();
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const guestKey = 'xaspar-live-guest';
-const protocol = 2;
+const protocol = 5;
 let show;
 let guestId;
 let socket;
@@ -16,68 +22,110 @@ let pending = false;
 let outdated = false;
 let awaitingPong = false;
 let retryDelay = 1000;
+let hasRanking = false;
+let feedbackTrigger;
 
 reload.addEventListener('click', () => location.reload());
+feedback.addEventListener('click', () => {
+    feedback.hidden = true;
+    feedbackTrigger.focus({ preventScroll: true });
+});
+
+function setConnectionStatus(state, label, detail = '') {
+    if (status.dataset.state === state) return;
+    status.dataset.state = state;
+    status.textContent = label;
+    statusDetail.textContent = detail;
+    statusDetail.hidden = !detail;
+}
 
 function updateButtons() {
     const disabled = !ready || pending || outdated;
-    for (const [id, { add, remove, own }] of rows) {
+    for (const [id, { title, heart }] of rows) {
         const amount = Object.hasOwn(hearts, id) ? hearts[id] : 0;
-        add.disabled = disabled || remaining === 0;
-        remove.disabled = disabled || amount === 0;
-        own.textContent = `Du: ${amount} ${amount === 1 ? 'Herz' : 'Herzen'}`;
+        const action = remaining > 0 || !ready ? 'Ein Herz vergeben'
+            : amount > 0 ? 'Alle eigenen Herzen zurücknehmen' : 'Keine Herzen frei';
+        heart.setAttribute('aria-disabled', String(disabled));
+        heart.setAttribute('aria-label', `${title}: ${action}. Du: ${amount} ${amount === 1 ? 'Herz' : 'Herzen'}.`);
+        heart.dataset.hearts = amount;
     }
-    if (ready) budget.textContent = `Noch ${remaining} von ${show.heartLimit} Herzen frei`;
 }
 
-function adjustHeart(id, delta) {
+function renderBudget() {
+    for (const [index, icon] of Array.from(budgetHearts.children).entries()) {
+        icon.toggleAttribute('data-available', index < remaining);
+    }
+    const count = `${remaining} von ${show.heartLimit}`;
+    if (budgetCount.textContent !== count) budgetCount.textContent = count;
+    budget.hidden = false;
+}
+
+function cycleHeart(id) {
     if (!ready || pending || outdated || socket?.readyState !== WebSocket.OPEN) return;
     pending = true;
     feedback.hidden = true;
-    socket.send(JSON.stringify({ type: 'vote', songId: id, delta }));
+    feedbackTrigger = rows.get(id).heart;
+    socket.send(JSON.stringify({ type: 'cycle-vote', songId: id }));
     updateButtons();
 }
 
-function addSong({ id, title }) {
-    const row = document.createElement('li');
-    const content = document.createElement('div');
-    const label = document.createElement('span');
-    const count = document.createElement('span');
-    const controls = document.createElement('div');
-    const add = document.createElement('button');
-    const remove = document.createElement('button');
-    const own = document.createElement('span');
-    content.className = 'song';
-    controls.className = 'heart-controls';
-    label.textContent = title;
-    count.textContent = '0 Herzen';
-    add.type = remove.type = 'button';
-    add.textContent = '+ ♥';
-    remove.textContent = '−';
-    add.setAttribute('aria-label', `Herz für ${title} vergeben`);
-    remove.setAttribute('aria-label', `Herz für ${title} zurücknehmen`);
-    add.addEventListener('click', () => adjustHeart(id, 1));
-    remove.addEventListener('click', () => adjustHeart(id, -1));
-    controls.append(add, remove, own);
-    content.append(label, count, controls);
-    row.append(content);
+function addSong({ id, title, artist }, index) {
+    const row = entry.content.firstElementChild.cloneNode(true);
+    const rank = row.querySelector('.rank');
+    const count = row.querySelector('.vote-number');
+    const unit = row.querySelector('.vote-unit');
+    const heart = row.querySelector('.heart-vote');
+    heart.append(heartIcon.cloneNode(true));
+    rank.textContent = String(index + 1).padStart(2, '0');
+    row.querySelector('.song-title').textContent = title;
+    if (artist) {
+        const label = row.querySelector('.song-artist');
+        label.textContent = artist;
+        label.hidden = false;
+    }
+    heart.addEventListener('click', () => cycleHeart(id));
     list.append(row);
-    rows.set(id, { row, count, add, remove, own });
+    rows.set(id, { row, rank, count, unit, heart, title });
 }
 
 function renderRanking(ranking) {
+    const reordered = ranking.some(({ id }, index) => rows.get(id).row !== list.children[index]);
+    const before = new Map();
+    if (reordered && hasRanking) {
+        for (const row of list.children) {
+            if (!reducedMotion.matches) before.set(row, row.getBoundingClientRect().top);
+            row.getAnimations().find(animation => animation.id === 'ranking-reorder')?.cancel();
+        }
+    }
+
+    const focused = document.activeElement;
     let position = list.firstElementChild;
-    for (const { id, votes } of ranking) {
-        const { row, count } = rows.get(id);
-        count.textContent = `${votes} ${votes === 1 ? 'Herz' : 'Herzen'}`;
+    for (const [index, { id, votes }] of ranking.entries()) {
+        const { row, rank, count, unit } = rows.get(id);
+        rank.textContent = String(index + 1).padStart(2, '0');
+        count.textContent = votes;
+        unit.textContent = votes === 1 ? ' Herz' : ' Herzen';
         if (row !== position) list.insertBefore(row, position);
         position = row.nextElementSibling;
     }
+    if (focused?.matches('.heart-vote') && document.activeElement !== focused) {
+        focused.focus({ preventScroll: true });
+    }
+
+    // Animate from the previous on-screen positions, even if a move was still in progress.
+    const moves = Array.from(before, ([row, top]) => [row, top - row.getBoundingClientRect().top]);
+    for (const [row, offset] of moves) {
+        if (offset) row.animate([
+            { transform: `translateY(${offset}px)` },
+            { transform: 'translateY(0)' },
+        ], { id: 'ranking-reorder', duration: 300, easing: 'ease-out' });
+    }
+    hasRanking = true;
 }
 
 function showReloadNotice() {
     outdated = true;
-    status.textContent = 'Die Show oder das Voting wurde aktualisiert. Bitte lade die Seite neu.';
+    setConnectionStatus('outdated', 'Neuladen nötig', 'Die Show oder das Voting wurde aktualisiert.');
     reload.hidden = false;
     updateButtons();
     socket?.close();
@@ -101,7 +149,7 @@ async function connect() {
             show = await loadShow();
         } catch (error) {
             console.warn('Show konnte nicht geladen werden:', error);
-            status.textContent = 'Show nicht erreichbar. Erneuter Verbindungsversuch …';
+            setConnectionStatus('offline', 'Offline', 'Show nicht erreichbar. Erneuter Verbindungsversuch …');
             retry();
             return;
         }
@@ -110,6 +158,9 @@ async function connect() {
             return;
         }
         document.querySelector('#show-name').textContent = show.name;
+        for (let index = 0; index < show.heartLimit; index++) {
+            budgetHearts.append(heartIcon.cloneNode(true));
+        }
         show.songs.forEach(addSong);
         updateButtons();
     }
@@ -134,16 +185,16 @@ async function connect() {
         if (message.type === 'selection') {
             clearTimeout(joinTimeout);
             ({ hearts, remaining } = message);
+            renderBudget();
             if (!ready || message.acknowledged) pending = false;
             ready = true;
             if (message.rejection) {
-                feedback.textContent = message.rejection === 'limit'
-                    ? 'Du hast bereits alle drei Herzen vergeben.'
-                    : 'Für diesen Song hast du kein Herz zum Zurücknehmen.';
                 feedback.hidden = false;
+            } else if (remaining > 0) {
+                feedback.hidden = true;
             }
             retryDelay = 1000;
-            status.textContent = 'Live verbunden';
+            setConnectionStatus('live', 'Online');
             updateButtons();
         }
     });
@@ -153,7 +204,7 @@ async function connect() {
         if (code === 4001) showReloadNotice();
         if (outdated) return;
         ready = false;
-        status.textContent = 'Verbindung unterbrochen. Neuer Verbindungsversuch …';
+        setConnectionStatus('reconnecting', 'Verbindet erneut …', 'Die Verbindung wurde unterbrochen.');
         updateButtons();
         retry();
     });
@@ -168,7 +219,7 @@ try {
     }
 } catch (error) {
     console.warn('Gastkennung konnte nicht gespeichert werden:', error);
-    status.textContent = 'Voting nicht verfügbar: Der Browser muss lokalen Speicher erlauben.';
+    setConnectionStatus('unavailable', 'Voting nicht verfügbar', 'Der Browser muss lokalen Speicher erlauben.');
 }
 
 if (guestId) {
