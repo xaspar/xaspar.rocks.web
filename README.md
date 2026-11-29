@@ -12,6 +12,16 @@ Bearbeite [`show.json`](./show.json):
 
 Frontend und Backend beziehen die Konfiguration aus derselben Datei. Nach einem Deployment mit geänderter Konfiguration erkennen geöffnete Seiten die Änderung beim Wiederverbinden oder bei der regelmäßigen Prüfung (bei aktiver Seite etwa alle 30 Sekunden) und bitten um einen Reload. Änderungen an Titeln oder Reihenfolge setzen Herzen nicht zurück. Wird ein Song entfernt, werden seine Herzen gelöscht und für die betroffenen Gäste wieder frei.
 
+## Künstleransicht während der Show
+
+Öffne `/next.html` direkt im Browser (lokal beispielsweise `http://localhost:8787/next.html`). Die Seite ist auf der Website nicht verlinkt. Als Künstler meldest du dich mit dem Passwort aus dem Worker-Secret `ARTIST_PASSWORD` an. Verwende ein langes, zufällig erzeugtes Passwort mit druckbaren ASCII-Zeichen ohne Leerzeichen (maximal 128 Zeichen). Hinterlege es für Produktion und bei Bedarf für die Vorschau als Secret im Cloudflare-Worker, nie in der Show-Konfiguration. Lokal kannst du `ARTIST_PASSWORD=<lokales-testpasswort>` in der ignorierten `.dev.vars` setzen und Wrangler neu starten.
+
+Die Ansicht zeigt die drei führenden Songs im gleichen Layout wie die öffentliche Live-Seite. Die Herzen zeigen nur den Stimmenstand; abstimmen können Gäste auf der öffentlichen Seite. **Next Song** übernimmt den ersten Platz in „Jetzt Live“ und entfernt ihn bis zum Showende aus dem Ranking. Beide Seiten zeigen dort wie im Ranking die Gesamtzahl neben einem Herzsymbol an. Die Herzen bleiben gebunden, solange der Song läuft; beim nächsten Wechsel werden sie wieder frei. Nach dem letzten Song gibt **Show beenden** auch dessen Herzen frei. Der Fortschritt wird zusammen mit den Stimmen unter der Show-ID gespeichert.
+
+In „Jetzt Live“ und im Live-Ranking der Künstleransicht ist das Herz bei 0 Stimmen leer, bei 1 oder 2 teilweise und ab 3 ganz gefüllt. Die Zahl daneben zeigt weiterhin alle vergebenen Herzen.
+
+**Reset Show** setzt die aktuelle Show nach Bestätigung zurück: „Jetzt Live“ wird geleert, alle Stimmen werden gelöscht und das Ranking beginnt wieder in der Reihenfolge aus [`show.json`](./show.json). Alle Gäste erhalten ihre drei Herzen zurück. Die Konfigurationsdatei selbst bleibt unverändert.
+
 ## Lokal testen
 
 Voraussetzung: Node.js 24 empfohlen (Wrangler benötigt mindestens 22.12) und npm.

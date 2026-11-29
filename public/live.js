@@ -5,13 +5,18 @@ const budgetHearts = document.querySelector('#budget-hearts');
 const budgetCount = document.querySelector('#budget-count');
 const feedback = document.querySelector('#feedback');
 const list = document.querySelector('#ranking');
+const rankingTitle = document.querySelector('#ranking-title');
+const rankingEmpty = document.querySelector('#ranking-empty');
+const nowLiveTitle = document.querySelector('.now-live-title');
+const nowLiveArtist = document.querySelector('.now-live-artist');
+const nowLiveVotes = document.querySelector('.now-live-votes');
 const entry = document.querySelector('#ranking-entry');
 const heartIcon = document.querySelector('#heart-icon').content.firstElementChild;
 const reload = document.querySelector('#reload');
 const rows = new Map();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const guestKey = 'xaspar-live-guest';
-const protocol = 5;
+const protocol = 7;
 let show;
 let guestId;
 let socket;
@@ -23,12 +28,13 @@ let outdated = false;
 let awaitingPong = false;
 let retryDelay = 1000;
 let hasRanking = false;
+let currentSongId;
 let feedbackTrigger;
 
 reload.addEventListener('click', () => location.reload());
 feedback.addEventListener('click', () => {
     feedback.hidden = true;
-    feedbackTrigger.focus({ preventScroll: true });
+    (feedbackTrigger?.isConnected ? feedbackTrigger : rankingTitle).focus({ preventScroll: true });
 });
 
 function setConnectionStatus(state, label, detail = '') {
@@ -89,7 +95,8 @@ function addSong({ id, title, artist }, index) {
 }
 
 function renderRanking(ranking) {
-    const reordered = ranking.some(({ id }, index) => rows.get(id).row !== list.children[index]);
+    const reordered = ranking.length !== list.children.length
+        || ranking.some(({ id }, index) => rows.get(id).row !== list.children[index]);
     const before = new Map();
     if (reordered && hasRanking) {
         for (const row of list.children) {
@@ -108,8 +115,15 @@ function renderRanking(ranking) {
         if (row !== position) list.insertBefore(row, position);
         position = row.nextElementSibling;
     }
+    while (position) {
+        const next = position.nextElementSibling;
+        position.remove();
+        before.delete(position);
+        position = next;
+    }
+    rankingEmpty.hidden = ranking.length > 0;
     if (focused?.matches('.heart-vote') && document.activeElement !== focused) {
-        focused.focus({ preventScroll: true });
+        (focused.isConnected ? focused : list.querySelector('.heart-vote') ?? rankingTitle).focus({ preventScroll: true });
     }
 
     // Animate from the previous on-screen positions, even if a move was still in progress.
@@ -121,6 +135,18 @@ function renderRanking(ranking) {
         ], { id: 'ranking-reorder', duration: 300, easing: 'ease-out' });
     }
     hasRanking = true;
+}
+
+function renderCurrentSong(id, votes) {
+    if (id === currentSongId) return;
+    currentSongId = id;
+    const song = show.songs.find(song => song.id === id);
+    nowLiveTitle.textContent = song?.title ?? 'Noch kein Song live';
+    nowLiveArtist.textContent = song?.artist ?? '';
+    nowLiveVotes.hidden = votes === null;
+    nowLiveVotes.dataset.hearts = Math.min(votes ?? 0, 3);
+    nowLiveVotes.querySelector('.vote-number').textContent = votes ?? '';
+    nowLiveVotes.querySelector('.vote-unit').textContent = votes === 1 ? ' Herz' : ' Herzen';
 }
 
 function showReloadNotice() {
@@ -180,14 +206,17 @@ async function connect() {
             return;
         }
         const message = JSON.parse(data);
-        if (message.type === 'ranking') renderRanking(message.ranking);
+        if (message.type === 'ranking') {
+            renderCurrentSong(message.currentSongId, message.currentSongVotes);
+            renderRanking(message.ranking);
+        }
         if (message.type === 'selection') {
             clearTimeout(joinTimeout);
             ({ hearts, remaining } = message);
             renderBudget();
             if (!ready || message.acknowledged) pending = false;
             ready = true;
-            if (message.rejection) {
+            if (message.rejection === 'limit') {
                 feedback.hidden = false;
             } else if (remaining > 0) {
                 feedback.hidden = true;

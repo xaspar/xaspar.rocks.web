@@ -1,0 +1,94 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; }
+body { margin: 0; background: #030303; color: #fff; }
+main { max-width: 34rem; margin: auto; padding: 1.25rem; }
+.now-live {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42%;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .75rem;
+    padding: .65rem clamp(.75rem, 3vw, 1.65rem);
+    border: 1px solid transparent;
+    border-radius: .85rem;
+    background:
+        radial-gradient(ellipse at 98% 20%, #410080 0%, transparent 36%) padding-box,
+        radial-gradient(ellipse at 78% 88%, #350c4a 0%, transparent 44%) padding-box,
+        linear-gradient(110deg, #0c111b, #090a10 48%, #10112c) padding-box,
+        linear-gradient(135deg, #78dfff, #ff74ef 32%, #ecd9ff 48%, #9d27f6 75%, #00e9ff) border-box;
+    box-shadow: -.1rem .1rem .6rem #a33de849, .1rem .15rem .65rem #00c8ff3b;
+}
+.now-live-label {
+    width: fit-content;
+    margin: 0 0 .3rem;
+    padding: .12rem clamp(.7rem, 3vw, 1.25rem);
+    clip-path: polygon(.65rem 0, 100% 0, calc(100% - .65rem) 100%, 0 100%);
+    background: linear-gradient(120deg, #fff4b1, #ffb643);
+    color: #080808;
+    font-size: .75rem;
+    font-weight: 900;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+.now-live-song { margin: 0; overflow-wrap: anywhere; }
+.now-live-title { display: block; font-size: clamp(1.25rem, 4vw, 1.85rem); line-height: 1.15; }
+.now-live-artist { display: block; margin-top: .15rem; color: #eee; font-size: .875rem; }
+.now-live-visual { align-self: start; }
+.now-live-votes:not([hidden]) {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .55rem;
+    margin-bottom: .25rem;
+}
+.now-live-wave { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 .35rem #7b5bff); }
+.live-ranking { padding: .75rem; }
+.ranking-header { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .65rem; margin-bottom: .4rem; }
+.ranking-header h2 { margin: 0; font-size: 1.25rem; }
+.ranking-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .15rem .5rem;
+    border: 1px solid currentColor;
+    border-radius: 1rem;
+    color: #ffce75;
+    font-size: .75rem;
+}
+.ranking-status::before { content: ''; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
+.ranking-status[data-state="live"] { color: #91e6a8; }
+.ranking-status[data-state="offline"], .ranking-status[data-state="unavailable"] { color: #ffb0b0; }
+.ranking-list { list-style: none; margin: 0; padding: 0; }
+.ranking-entry {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+    gap: .55rem;
+    align-items: center;
+    padding-block: .5rem;
+    border-top: 1px solid #303035;
+}
+.rank, .vote-count { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.rank {
+    min-width: 2ch;
+    padding-inline-end: .5rem;
+    border-inline-end: 1px solid #777;
+    color: #ffce45;
+    font-weight: 700;
+}
+.song-details { overflow-wrap: anywhere; }
+.song-title { display: block; font-weight: 700; }
+.song-artist:not([hidden]) { display: block; color: #ddd; font-size: .75rem; }
+.heart-icon { width: 1.75rem; height: 1.75rem; }
+.heart-outline { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; }
+.heart-fill { fill: #ffce45; transform-origin: center; transform: scale(0); }
+[data-hearts="1"] .heart-fill { transform: scale(.4); }
+[data-hearts="2"] .heart-fill { transform: scale(.65); }
+[data-hearts="3"] .heart-fill { transform: none; }
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

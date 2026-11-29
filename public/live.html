@@ -5,10 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>XasPar LIVE – Song-Voting</title>
     <link rel="stylesheet" href="card-background.css">
+    <link rel="stylesheet" href="live-layout.css">
     <style>
-        :root { color-scheme: dark; font-family: system-ui, sans-serif; }
-        body { margin: 0; background: #030303; color: #fff; }
-        main { max-width: 34rem; margin: auto; padding: 1.25rem; }
         a { color: #f9acc6; }
         .live-logo { display: block; width: min(100%, 22rem); height: auto; margin-inline: auto; }
         #voting-title { text-align: center; }
@@ -49,59 +47,8 @@
             box-shadow: 0 .25rem 1rem #0009;
         }
         #feedback-close { position: absolute; inset-block-start: .5rem; inset-inline-end: .75rem; }
-        .live-ranking { padding: .75rem; }
-        .ranking-header { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .65rem; margin-bottom: .4rem; }
-        #ranking-title { margin: 0; font-size: 1.25rem; }
-        #status {
-            display: inline-flex;
-            align-items: center;
-            gap: .35rem;
-            padding: .15rem .5rem;
-            border: 1px solid currentColor;
-            border-radius: 1rem;
-            color: #ffce75;
-            font-size: .75rem;
-        }
-        #status::before { content: ''; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
-        #status[data-state="live"] { color: #91e6a8; }
-        #status[data-state="offline"], #status[data-state="unavailable"] { color: #ffb0b0; }
         #status-detail { margin: 0 0 .5rem; color: #ddd; font-size: .875rem; }
         #reload { margin-bottom: .5rem; }
-        #ranking { list-style: none; margin: 0; padding: 0; }
-        .ranking-entry {
-            display: grid;
-            grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
-            gap: .55rem;
-            align-items: center;
-            padding-block: .5rem;
-            border-top: 1px solid #303035;
-        }
-        .rank, .vote-count { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
-        .rank {
-            min-width: 2ch;
-            padding-inline-end: .5rem;
-            border-inline-end: 1px solid #777;
-            color: #ffce45;
-            font-weight: 700;
-        }
-        .song-details { overflow-wrap: anywhere; }
-        .song-title { display: block; font-weight: 700; }
-        .song-artist:not([hidden]) { display: block; color: #ddd; font-size: .75rem; }
-        .heart-icon { width: 1.75rem; height: 1.75rem; }
-        .heart-outline { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; }
-        .heart-fill { fill: #ffce45; transform-origin: center; transform: scale(0); }
-        .heart-vote[data-hearts="1"] .heart-fill { transform: scale(.4); }
-        .heart-vote[data-hearts="2"] .heart-fill { transform: scale(.65); }
-        .heart-vote[data-hearts="3"] .heart-fill { transform: none; }
-        .visually-hidden {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
-        }
         button {
             min-width: 48px;
             min-height: 48px;
@@ -135,6 +82,25 @@
             <span id="budget-hearts" aria-hidden="true"></span>
             <span id="budget-availability" role="status"><strong id="budget-count"></strong> verfügbar</span>
         </div>
+        <section class="now-live" aria-labelledby="now-live-heading" aria-live="polite" aria-atomic="true">
+            <div>
+                <h2 class="now-live-label" id="now-live-heading">Jetzt Live</h2>
+                <p class="now-live-song">
+                    <strong class="now-live-title">Noch kein Song live</strong>
+                    <span class="now-live-artist"></span>
+                </p>
+            </div>
+            <div class="now-live-visual">
+                <div class="now-live-votes" hidden>
+                    <span class="vote-count"><span class="vote-number"></span><span class="vote-unit visually-hidden"></span></span>
+                    <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <use class="heart-fill" href="img/heart-outline.svg#heart-shape"/>
+                        <use class="heart-outline" href="img/heart-outline.svg#heart-shape"/>
+                    </svg>
+                </div>
+                <img class="now-live-wave" src="img/live-wave.svg" alt="" width="192" height="82">
+            </div>
+        </section>
         <div role="status">
             <button id="feedback" type="button" hidden>
                 Du hast keine Herzen frei. Klicke auf einen bereits gewählten Song, um deine Herzen für diesen Song zurückzunehmen.
@@ -144,12 +110,13 @@
         </div>
         <section class="live-ranking" aria-labelledby="ranking-title">
             <header class="ranking-header">
-                <h2 id="ranking-title">Live-Ranking</h2>
-                <span id="status" role="status" data-state="connecting">Verbindet …</span>
+                <h2 id="ranking-title" tabindex="-1">Live-Ranking</h2>
+                <span class="ranking-status" id="status" role="status" data-state="connecting">Verbindet …</span>
             </header>
             <p id="status-detail" hidden></p>
             <button id="reload" type="button" hidden>Seite neu laden</button>
-            <ol id="ranking" role="list"></ol>
+            <ol class="ranking-list" id="ranking" role="list"></ol>
+            <p id="ranking-empty" hidden>Keine weiteren Songs im Ranking.</p>
         </section>
         <template id="ranking-entry">
             <li class="ranking-entry">

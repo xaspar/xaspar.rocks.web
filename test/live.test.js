@@ -28,7 +28,7 @@ async function fixture(t) {
     await copyFile(new URL('../wrangler.jsonc', import.meta.url), join(root, 'wrangler.jsonc'));
     await cp(new URL('../public/', import.meta.url), join(root, 'public'), { recursive: true });
 
-    return async (show = demo, legacySource) => {
+    return async (show = demo, legacySource, vars) => {
         await worker?.stop();
         worker = undefined;
         await writeFile(join(root, 'show.json'), JSON.stringify(show));
@@ -42,6 +42,7 @@ async function fixture(t) {
             persist: true,
             persistTo: join(root, '.wrangler', 'test-state'),
             logLevel: 'error',
+            vars,
         });
         const origin = `http://${worker.address}:${worker.port}`;
         const response = await fetch(`${origin}/api/live/show`);
@@ -73,12 +74,16 @@ async function openClient(t, origin) {
 
 async function joinShow(t, server, guestId = randomUUID()) {
     const client = await openClient(t, server.origin);
-    client.send('join', { guestId, protocol: 5, revision: server.show.revision });
+    client.send('join', { guestId, protocol: server.show.protocol, revision: server.show.revision });
     return client;
 }
 
 function ranking(...songs) {
-    return { type: 'ranking', ranking: songs.map(([id, votes]) => ({ id, votes })) };
+    return { type: 'ranking', ranking: songs.map(([id, votes]) => ({ id, votes })), currentSongId: null, currentSongVotes: null };
+}
+
+function liveRanking(currentSongId, currentSongVotes, ...songs) {
+    return { ...ranking(...songs), currentSongId, currentSongVotes };
 }
 
 function selection(hearts, remaining, extra) {
@@ -194,7 +199,7 @@ test('a configuration change requests a reload; a new show ID starts empty', { t
         assert.notEqual(server.show.revision, oldRevision);
         const staleClient = await openClient(stage, server.origin);
         const closed = staleClient.closed();
-        staleClient.send('join', { guestId, protocol: 5, revision: oldRevision });
+        staleClient.send('join', { guestId, protocol: server.show.protocol, revision: oldRevision });
         assert.equal((await closed)[0].code, 4001);
         await expectSnapshot(await joinShow(stage, server, guestId), voted, selection({ [third]: 1 }, 2));
     });
@@ -230,10 +235,142 @@ test('a legacy vote becomes one heart and the legacy client is asked to reload',
     assert.equal((await closed)[0].code, 4001);
     const previous = await openClient(t, server.origin);
     const previousClosed = previous.closed();
-    previous.send('join', { guestId, protocol: 4, revision: server.show.revision });
+    previous.send('join', { guestId, protocol: 6, revision: server.show.revision });
     assert.equal((await previousClosed)[0].code, 4001);
     const client = await joinShow(t, server, guestId);
     await expectSnapshot(client, ranking([first, 1], [second, 0], [third, 0]), selection({ [first]: 1 }, 2));
     client.send('cycle-vote', { songId: first });
     await expectSnapshot(client, ranking([first, 2], [second, 0], [third, 0]), selection({ [first]: 2 }, 1, ack));
+});
+
+test('only the artist can advance or reset the show; hearts stay assigned until their song stops', { timeout: 60000 }, async t => {
+    const start = await fixture(t);
+    const guestId = randomUUID();
+    const password = randomUUID();
+    const fourth = 'fourth';
+    const show = { ...demo, songs: [...demo.songs, { id: fourth, title: 'Vierter Song' }] };
+    const vars = { ARTIST_PASSWORD: password };
+    const server = await start(show, undefined, vars);
+    assert.doesNotMatch(await (await fetch(`${server.origin}/live.html`)).text(), /href="[^"]*next(?:\.html)?"/);
+    assert.match(await (await fetch(`${server.origin}/next.html`)).text(), /Next Song/);
+
+    const artist = (server, action, token = password) => fetch(`${server.origin}/api/live/artist`, {
+        method: action ? 'POST' : 'GET',
+        headers: { ...(token && { Authorization: `Bearer ${token}` }), 'Content-Type': 'application/json' },
+        body: action && JSON.stringify(action),
+    });
+    const request = (state, nextSongId = state.nextSongs[0]?.id ?? null) =>
+        ({ revision: state.revision, step: state.step, nextSongId });
+    async function advance(server, state) {
+        const response = await artist(server, request(state));
+        assert.equal(response.status, 200);
+        return response.json();
+    }
+
+    assert.equal((await artist(server, undefined, '')).status, 401);
+    const state = await (await artist(server)).json();
+    assert.deepEqual(state.nextSongs.map(song => song.id), [first, second, third]);
+    assert.equal(state.currentSong, null);
+    assert.equal((await artist(server, request(state), randomUUID())).status, 401);
+
+    let playingThird;
+    await t.test('move the leader live without refunding its hearts; prevent a duplicate switch', async stage => {
+        const guest = await joinShow(stage, server, guestId);
+        await expectSnapshot(guest, ranking([first, 0], [second, 0], [third, 0], [fourth, 0]), noHearts);
+        guest.send('cycle-vote', { songId: second });
+        await expectSnapshot(guest, ranking([second, 1], [first, 0], [third, 0], [fourth, 0]), selection({ [second]: 1 }, 2, ack));
+        guest.send('cycle-vote', { songId: third });
+        await expectSnapshot(guest, ranking([second, 1], [third, 1], [first, 0], [fourth, 0]),
+            selection({ [second]: 1, [third]: 1 }, 1, ack));
+        const other = await joinShow(stage, server);
+        await expectSnapshot(other, ranking([second, 1], [third, 1], [first, 0], [fourth, 0]), noHearts);
+        other.send('cycle-vote', { songId: second });
+        const combined = ranking([second, 2], [third, 1], [first, 0], [fourth, 0]);
+        await expectSnapshot(other, combined, selection({ [second]: 1 }, 2, ack));
+        assert.deepEqual(await guest.next(), combined);
+        const stale = await artist(server, request(state));
+        assert.equal(stale.status, 409);
+        const updated = await stale.json();
+        assert.deepEqual(updated.nextSongs.map(({ id, votes }) => [id, votes]), [[second, 2], [third, 1], [first, 0]]);
+        const responses = await Promise.all([artist(server, request(updated)), artist(server, request(updated))]);
+        assert.deepEqual(responses.map(response => response.status).sort(), [200, 409]);
+        const playingSecond = await responses.find(response => response.ok).json();
+        assert.equal(playingSecond.currentSong.id, second);
+        assert.equal(playingSecond.currentSong.votes, 2);
+        const secondLive = liveRanking(second, 2, [third, 1], [first, 0], [fourth, 0]);
+        await expectSnapshot(guest, secondLive, selection({ [second]: 1, [third]: 1 }, 1));
+        await expectSnapshot(other, secondLive, selection({ [second]: 1 }, 2));
+        guest.send('cycle-vote', { songId: second });
+        assert.deepEqual(await guest.next(), selection({ [second]: 1, [third]: 1 }, 1, { ...ack, rejection: 'inactive' }));
+        playingThird = await advance(server, playingSecond);
+        assert.equal(playingThird.currentSong.id, third);
+        assert.equal(playingThird.currentSong.votes, 1);
+        await expectSnapshot(guest, liveRanking(third, 1, [first, 0], [fourth, 0]), selection({ [third]: 1 }, 2));
+        await expectSnapshot(other, liveRanking(third, 1, [first, 0], [fourth, 0]), noHearts);
+    });
+
+    await t.test('resume after a restart and release the final song’s hearts when the show ends', async stage => {
+        const restarted = await start(show, undefined, vars);
+        const guest = await joinShow(stage, restarted, guestId);
+        await expectSnapshot(guest, liveRanking(third, 1, [first, 0], [fourth, 0]), selection({ [third]: 1 }, 2));
+        assert.deepEqual(await (await artist(restarted)).json(), playingThird);
+        const playingFirst = await advance(restarted, playingThird);
+        assert.equal(playingFirst.currentSong.votes, 0);
+        await expectSnapshot(guest, liveRanking(first, 0, [fourth, 0]), noHearts);
+        guest.send('cycle-vote', { songId: fourth });
+        await expectSnapshot(guest, liveRanking(first, 0, [fourth, 1]), selection({ [fourth]: 1 }, 2, ack));
+        const playingFourth = await advance(restarted, playingFirst);
+        await expectSnapshot(guest, liveRanking(fourth, 1), selection({ [fourth]: 1 }, 2));
+        assert.equal(playingFourth.currentSong.id, fourth);
+        assert.deepEqual(playingFourth.nextSongs, []);
+        const ended = await advance(restarted, playingFourth);
+        await expectSnapshot(guest, ranking(), noHearts);
+        assert.equal(ended.currentSong, null);
+        assert.equal((await artist(restarted, request(ended))).status, 409);
+    });
+
+    await t.test('reset restores the configured ranking and clears all guests’ votes and current song', async stage => {
+        const active = await start(show, undefined, vars);
+        const reset = state => ({ action: 'reset', revision: state.revision, step: state.step });
+        const initial = ranking([first, 0], [second, 0], [third, 0], [fourth, 0]);
+        const ended = await (await artist(active)).json();
+        const boot = await artist(active, reset(ended));
+        assert.equal(boot.status, 200);
+        const restored = await boot.json();
+        assert.ok(restored.step > ended.step);
+        const guest = await joinShow(stage, active, guestId);
+        const other = await joinShow(stage, active);
+        await expectSnapshot(guest, initial, noHearts);
+        await expectSnapshot(other, initial, noHearts);
+
+        guest.send('cycle-vote', { songId: second });
+        const ranked = ranking([second, 1], [first, 0], [third, 0], [fourth, 0]);
+        await expectSnapshot(guest, ranked, selection({ [second]: 1 }, 2, ack));
+        assert.deepEqual(await other.next(), ranked);
+        const playing = await advance(active, await (await artist(active)).json());
+        const secondLive = liveRanking(second, 1, [first, 0], [third, 0], [fourth, 0]);
+        await expectSnapshot(guest, secondLive, selection({ [second]: 1 }, 2));
+        await expectSnapshot(other, secondLive, noHearts);
+        other.send('cycle-vote', { songId: fourth });
+        const otherVoted = liveRanking(second, 1, [fourth, 1], [first, 0], [third, 0]);
+        await expectSnapshot(other, otherVoted, selection({ [fourth]: 1 }, 2, ack));
+        assert.deepEqual(await guest.next(), otherVoted);
+
+        assert.equal((await artist(active, reset(playing), '')).status, 401);
+        assert.equal((await artist(active, reset(restored))).status, 409);
+        const response = await artist(active, reset(playing));
+        assert.equal(response.status, 200);
+        const cleared = await response.json();
+        assert.equal(cleared.currentSong, null);
+        assert.deepEqual(cleared.nextSongs.map(({ id, votes }) => [id, votes]), [[first, 0], [second, 0], [third, 0]]);
+        await expectSnapshot(guest, initial, noHearts);
+        await expectSnapshot(other, initial, noHearts);
+        assert.equal((await artist(active, request(playing, first))).status, 409);
+
+        const restarted = await start(show, undefined, vars);
+        const rejoined = await joinShow(stage, restarted, guestId);
+        await expectSnapshot(rejoined, initial, noHearts);
+        rejoined.send('cycle-vote', { songId: second });
+        await expectSnapshot(rejoined, ranked, selection({ [second]: 1 }, 2, ack));
+    });
 });
