@@ -13,6 +13,7 @@ const list = document.querySelector('#next-songs');
 const entry = document.querySelector('#ranking-entry');
 const emptyRanking = document.querySelector('#empty-ranking');
 const advance = document.querySelector('#advance');
+const showAction = document.querySelector('#show-action');
 const reset = document.querySelector('#reset');
 const resetDialog = document.querySelector('#reset-dialog');
 let password = '';
@@ -25,6 +26,7 @@ let resetTarget;
 function updateActions() {
     reset.disabled = mutating || !state;
     advance.disabled = reset.disabled || advance.hidden;
+    showAction.disabled = reset.disabled;
 }
 
 function render(nextState) {
@@ -32,6 +34,7 @@ function render(nextState) {
     state = nextState;
     if (!changed) return;
     nowLiveTitle.textContent = state.currentSong?.title ?? 'Noch kein Song live';
+    const active = state.phase === 'active';
     nowLiveArtist.textContent = state.currentSong?.artist ?? '';
     const votes = state.currentSong?.votes;
     nowLiveVotes.hidden = votes === undefined;
@@ -54,8 +57,14 @@ function render(nextState) {
         return row;
     }));
     emptyRanking.hidden = state.nextSongs.length > 0;
-    advance.textContent = state.nextSongs.length ? 'Next Song' : 'Show beenden';
     advance.hidden = !state.nextSongs.length && !state.currentSong;
+    advance.textContent = state.nextSongs.length ? 'Next Song' : 'Song beenden';
+    showAction.textContent = active ? 'Stop Voting' : 'Start Voting';
+    showAction.toggleAttribute('data-voting-active', active);
+}
+
+function focusAction() {
+    (!advance.disabled ? advance : !showAction.disabled ? showAction : currentTitle).focus();
 }
 
 async function request(action) {
@@ -93,7 +102,7 @@ async function request(action) {
         rankingStatus.dataset.state = 'live';
         rankingStatus.textContent = 'Online';
         if (response.status === 409) {
-            requestError.textContent = 'Das Ranking oder der laufende Song hat sich geändert. Bitte prüfe die Liste und drücke erneut.';
+            requestError.textContent = 'Die Show oder das Ranking hat sich geändert. Bitte prüfe den aktuellen Stand.';
         } else if (action || wasOffline) {
             requestError.textContent = '';
         }
@@ -106,7 +115,7 @@ async function request(action) {
             requestError.textContent = 'Reset nicht bestätigt. Der aktuelle Stand wird neu geladen.';
         } else {
             requestError.textContent = action
-                ? 'Songwechsel nicht bestätigt. Der aktuelle Stand wird neu geladen.'
+                ? 'Aktion nicht bestätigt. Der aktuelle Stand wird neu geladen.'
                 : 'Verbindung fehlgeschlagen. Neuer Versuch folgt.';
         }
     } finally {
@@ -114,9 +123,7 @@ async function request(action) {
         loginButton.disabled = false;
         updateActions();
     }
-    if (state && (signingIn || (action && advance.hidden))) {
-        (advance.hidden ? currentTitle : advance).focus();
-    }
+    if (state && signingIn) focusAction();
 }
 
 login.addEventListener('submit', event => {
@@ -141,12 +148,22 @@ async function mutate(action) {
         mutating = false;
         updateActions();
     }
+    if (state && action.action !== 'reset') {
+        if (action.action === 'start' || action.action === 'stop') showAction.focus();
+        else focusAction();
+    }
 }
 
 advance.addEventListener('click', () => {
     if (!state || advance.disabled) return;
     const { revision, step, nextSongs } = state;
     mutate({ revision, step, nextSongId: nextSongs[0]?.id ?? null });
+});
+
+showAction.addEventListener('click', () => {
+    if (!state || showAction.disabled) return;
+    const { revision, step, phase } = state;
+    mutate({ action: phase === 'active' ? 'stop' : 'start', revision, step });
 });
 
 reset.addEventListener('click', () => {

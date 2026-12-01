@@ -14,7 +14,7 @@ const songs = new Map(show.songs.map(song => [song.id, song]));
 const songIds = new Set(songs.keys());
 if (songIds.size !== show.songs.length) throw new Error('Duplicate song IDs in show.json');
 
-const protocol = 7;
+const protocol = 9;
 const heartLimit = 3;
 const artistPath = '/api/live/artist';
 const noCache = { headers: { 'Cache-Control': 'no-store' } };
@@ -73,8 +73,16 @@ export class ShowVoting extends DurableObject {
                 PRIMARY KEY (guest_id, song_id)
             )`);
             this.sql.exec(`CREATE TABLE IF NOT EXISTS performance (
-                step INTEGER PRIMARY KEY, song_id TEXT UNIQUE
+                step INTEGER PRIMARY KEY, song_id TEXT UNIQUE, phase TEXT, current_song_id TEXT
             )`);
+            const columns = this.sql.exec('PRAGMA table_info(performance)').toArray().map(column => column.name);
+            if (!columns.includes('phase')) {
+                this.sql.exec('ALTER TABLE performance ADD COLUMN phase TEXT');
+            }
+            if (!columns.includes('current_song_id')) {
+                this.sql.exec('ALTER TABLE performance ADD COLUMN current_song_id TEXT');
+                this.sql.exec('UPDATE performance SET current_song_id = song_id');
+            }
             if (this.sql.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'votes'").toArray().length) {
                 this.sql.exec('INSERT INTO hearts (guest_id, song_id, amount) SELECT guest_id, song_id, 1 FROM votes');
                 this.sql.exec('DROP TABLE votes');
@@ -105,13 +113,15 @@ export class ShowVoting extends DurableObject {
     }
 
     performance() {
-        const latest = this.sql.exec('SELECT step, song_id FROM performance ORDER BY step DESC LIMIT 1').toArray()[0];
-        return { step: latest?.step ?? 0, currentSongId: songIds.has(latest?.song_id) ? latest.song_id : null };
+        const latest = this.sql.exec('SELECT step, current_song_id, phase FROM performance ORDER BY step DESC LIMIT 1').toArray()[0];
+        const phase = (latest?.phase ?? (latest?.current_song_id ? 'active' : 'stopped')) === 'active' ? 'active' : 'stopped';
+        return { phase, step: latest?.step ?? 0, currentSongId: songIds.has(latest?.current_song_id) ? latest.current_song_id : null };
     }
 
-    snapshot({ currentSongId } = this.performance()) {
+    snapshot({ phase, currentSongId } = this.performance()) {
         const counts = this.voteTotals();
         return {
+            phase,
             ranking: this.ranking(counts),
             currentSongId,
             currentSongVotes: currentSongId === null ? null : counts.get(currentSongId) ?? 0,
@@ -120,9 +130,9 @@ export class ShowVoting extends DurableObject {
 
     artistState(revision) {
         const performance = this.performance();
-        const { ranking, currentSongId, currentSongVotes } = this.snapshot(performance);
+        const { phase, ranking, currentSongId, currentSongVotes } = this.snapshot(performance);
         return {
-            revision, step: performance.step,
+            revision, step: performance.step, phase,
             currentSong: currentSongId === null ? null : { ...songs.get(currentSongId), votes: currentSongVotes },
             nextSongs: ranking.slice(0, 3).map(({ id, votes }) => ({ ...songs.get(id), votes })),
         };
@@ -139,25 +149,33 @@ export class ShowVoting extends DurableObject {
             if (!(error instanceof SyntaxError)) throw error;
             return Response.json({ error: 'invalid-request' }, { ...noCache, status: 400 });
         }
-        const resetting = expected?.action === 'reset';
+        const action = expected?.action;
         if (typeof expected?.revision !== 'string' || !Number.isSafeInteger(expected.step)
-            || (!resetting && (expected.action !== undefined || (expected.nextSongId !== null && !validId(expected.nextSongId))))) {
+            || (action === undefined ? expected.nextSongId !== null && !validId(expected.nextSongId)
+                : !['start', 'stop', 'reset'].includes(action))) {
             return Response.json({ error: 'invalid-request' }, { ...noCache, status: 400 });
         }
 
         const changed = this.ctx.storage.transactionSync(() => {
-            const { step, currentSongId } = this.performance();
+            const { phase, step, currentSongId } = this.performance();
             if (expected.revision !== revision || expected.step !== step) return false;
-            if (resetting) {
+            if (action === 'reset') {
                 this.sql.exec('DELETE FROM hearts');
                 this.sql.exec('DELETE FROM performance');
-                // Keep the step monotonic so a pending artist request cannot survive the reset.
-                this.sql.exec('INSERT INTO performance (step, song_id) VALUES (?, NULL)', step + 1);
+                this.sql.exec("INSERT INTO performance (step, phase) VALUES (?, 'stopped')", step + 1);
+                return true;
+            }
+            if (action === 'start' || action === 'stop') {
+                const nextPhase = action === 'start' ? 'active' : 'stopped';
+                if (phase === nextPhase) return false;
+                this.sql.exec('INSERT INTO performance (step, phase, current_song_id) VALUES (?, ?, ?)',
+                    step + 1, nextPhase, currentSongId);
                 return true;
             }
             const nextSongId = this.ranking()[0]?.id ?? null;
             if (expected.nextSongId !== nextSongId || (!nextSongId && !currentSongId)) return false;
-            this.sql.exec('INSERT INTO performance (step, song_id) VALUES (?, ?)', step + 1, nextSongId);
+            this.sql.exec('INSERT INTO performance (step, song_id, phase, current_song_id) VALUES (?, ?, ?, ?)',
+                step + 1, nextSongId, phase, nextSongId);
             if (currentSongId) this.sql.exec('DELETE FROM hearts WHERE song_id = ?', currentSongId);
             return true;
         });
@@ -174,6 +192,7 @@ export class ShowVoting extends DurableObject {
 
     cycleHeart(guestId, songId) {
         return this.ctx.storage.transactionSync(() => {
+            if (this.performance().phase !== 'active') return 'voting-stopped';
             if (this.sql.exec('SELECT 1 FROM performance WHERE song_id = ?', songId).toArray().length) {
                 return 'inactive';
             }

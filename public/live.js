@@ -3,6 +3,8 @@ const statusDetail = document.querySelector('#status-detail');
 const budget = document.querySelector('#budget');
 const budgetHearts = document.querySelector('#budget-hearts');
 const budgetCount = document.querySelector('#budget-count');
+const votingNotice = document.querySelector('#voting-notice');
+const main = document.querySelector('main');
 const feedback = document.querySelector('#feedback');
 const list = document.querySelector('#ranking');
 const rankingTitle = document.querySelector('#ranking-title');
@@ -16,7 +18,7 @@ const reload = document.querySelector('#reload');
 const rows = new Map();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const guestKey = 'xaspar-live-guest';
-const protocol = 7;
+const protocol = 9;
 let show;
 let guestId;
 let socket;
@@ -28,7 +30,7 @@ let outdated = false;
 let awaitingPong = false;
 let retryDelay = 1000;
 let hasRanking = false;
-let currentSongId;
+let phase;
 let feedbackTrigger;
 
 reload.addEventListener('click', () => location.reload());
@@ -46,11 +48,14 @@ function setConnectionStatus(state, label, detail = '') {
 }
 
 function updateButtons() {
-    const disabled = !ready || pending || outdated;
+    const votingClosed = phase !== 'active';
+    const disabled = votingClosed || !ready || pending || outdated;
     for (const [id, { title, heart }] of rows) {
         const amount = Object.hasOwn(hearts, id) ? hearts[id] : 0;
-        const action = remaining > 0 || !ready ? 'Ein Herz vergeben'
+        const action = votingClosed ? 'Voting deaktiviert'
+            : remaining > 0 || !ready ? 'Ein Herz vergeben'
             : amount > 0 ? 'Alle eigenen Herzen zurücknehmen' : 'Keine Herzen frei';
+        heart.disabled = votingClosed;
         heart.setAttribute('aria-disabled', String(disabled));
         heart.setAttribute('aria-label', `${title}: ${action}. Du: ${amount} ${amount === 1 ? 'Herz' : 'Herzen'}.`);
         heart.dataset.hearts = amount;
@@ -67,7 +72,7 @@ function renderBudget() {
 }
 
 function cycleHeart(id) {
-    if (!ready || pending || outdated || socket?.readyState !== WebSocket.OPEN) return;
+    if (phase !== 'active' || !ready || pending || outdated || socket?.readyState !== WebSocket.OPEN) return;
     pending = true;
     feedback.hidden = true;
     feedbackTrigger = rows.get(id).heart;
@@ -138,11 +143,11 @@ function renderRanking(ranking) {
 }
 
 function renderCurrentSong(id, votes) {
-    if (id === currentSongId) return;
-    currentSongId = id;
     const song = show.songs.find(song => song.id === id);
-    nowLiveTitle.textContent = song?.title ?? 'Noch kein Song live';
-    nowLiveArtist.textContent = song?.artist ?? '';
+    const title = song?.title ?? 'Noch kein Song live';
+    const detail = song?.artist ?? '';
+    if (nowLiveTitle.textContent !== title) nowLiveTitle.textContent = title;
+    if (nowLiveArtist.textContent !== detail) nowLiveArtist.textContent = detail;
     nowLiveVotes.hidden = votes === null;
     nowLiveVotes.dataset.hearts = Math.min(votes ?? 0, 3);
     nowLiveVotes.querySelector('.vote-number').textContent = votes ?? '';
@@ -207,6 +212,14 @@ async function connect() {
         }
         const message = JSON.parse(data);
         if (message.type === 'ranking') {
+            if (phase !== message.phase) {
+                phase = message.phase;
+                const votingStopped = phase === 'stopped';
+                votingNotice.hidden = !votingStopped;
+                main.dataset.votingPhase = phase;
+                if (votingStopped) feedback.hidden = true;
+                updateButtons();
+            }
             renderCurrentSong(message.currentSongId, message.currentSongVotes);
             renderRanking(message.ranking);
         }
@@ -216,7 +229,7 @@ async function connect() {
             renderBudget();
             if (!ready || message.acknowledged) pending = false;
             ready = true;
-            if (message.rejection === 'limit') {
+            if (phase === 'active' && message.rejection === 'limit') {
                 feedback.hidden = false;
             } else if (remaining > 0) {
                 feedback.hidden = true;

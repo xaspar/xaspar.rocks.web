@@ -12,10 +12,39 @@
         input { display: block; width: 100%; margin: .35rem 0 .75rem; }
         .ranking-heart { display: grid; place-items: center; width: 48px; height: 48px; }
         #advance { width: 100%; min-height: 5rem; margin-bottom: .75rem; border: 0; border-radius: .85rem; background: #ffce45; color: #030303; font-size: 1.5rem; font-weight: 800; }
+        .show-actions { display: flex; justify-content: space-between; gap: .5rem; margin-top: .75rem; }
+        .show-actions button {
+            padding: .6rem clamp(.75rem, 3vw, 1.15rem);
+            border: 1px solid var(--action-border);
+            border-radius: .75rem;
+            background: var(--action-background);
+            color: var(--action-color);
+            font-weight: 700;
+        }
+        .show-actions button:enabled:hover { background: var(--action-hover); }
+        .show-actions button:focus-visible { outline: 2px solid var(--action-color); outline-offset: 3px; }
+        #show-action {
+            --action-border: #52966b;
+            --action-background: #172d22;
+            --action-color: #9ce5b5;
+            --action-hover: #224533;
+        }
+        #show-action[data-voting-active] {
+            --action-border: #b38a30;
+            --action-background: #2a2216;
+            --action-color: #ffce75;
+            --action-hover: #42321c;
+        }
+        #reset {
+            --action-border: #c85c65;
+            --action-background: #391c24;
+            --action-color: #ffb3ba;
+            --action-hover: #542530;
+            font-size: .875rem;
+        }
         button:not(:disabled) { cursor: pointer; }
         button:disabled { opacity: .55; }
         #request-error:not(:empty) { margin-block: .75rem; color: #ffce75; }
-        #reset { margin-top: .75rem; font-size: .875rem; }
         #reset-dialog { max-width: 24rem; border: 1px solid #777; border-radius: .85rem; background: #17171f; color: #fff; }
         #reset-dialog::backdrop { background: #000a; }
         .reset-actions { display: flex; justify-content: flex-end; gap: .5rem; }
@@ -31,7 +60,7 @@
         </form>
         <div id="request-error" role="alert"></div>
         <div id="dashboard" hidden>
-            <button id="advance" type="button" disabled>Next Song</button>
+            <button id="advance" type="button" hidden disabled>Next Song</button>
             <section class="now-live" aria-labelledby="current-title">
                 <div>
                     <h2 class="now-live-label" id="current-title" tabindex="-1">Jetzt Live</h2>
@@ -59,7 +88,10 @@
                 <ol class="ranking-list" id="next-songs" role="list"></ol>
                 <p id="empty-ranking" hidden>Keine weiteren Songs im Ranking.</p>
             </section>
-            <button id="reset" type="button" disabled>Reset Show</button>
+            <div class="show-actions">
+                <button id="show-action" type="button" disabled>Start Voting</button>
+                <button id="reset" type="button" disabled>Reset Show</button>
+            </div>
         </div>
         <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-warning">
             <form method="dialog">
