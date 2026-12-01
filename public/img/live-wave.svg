@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 82">
+    <defs>
+        <linearGradient id="spectrum" gradientUnits="userSpaceOnUse" x1="0" x2="192">
+            <stop stop-color="#278bff" stop-opacity=".2"/>
+            <stop offset=".25" stop-color="#75dbff"/>
+            <stop offset=".43" stop-color="#ffce45"/>
+            <stop offset=".59" stop-color="#ff826b"/>
+            <stop offset=".75" stop-color="#d943ff"/>
+            <stop offset="1" stop-color="#406bff" stop-opacity=".2"/>
+        </linearGradient>
+    </defs>
+    <path d="M2 41h188" stroke="url(#spectrum)" opacity=".55"/>
+    <path d="M4 40v2M8 39v4M12 40v2M16 38v7M20 36v10M24 39v4M28 34v13M32 38v7M36 33v16M40 37v8M44 28v26M48 38v6M52 32v18M56 23v35M60 33v16M64 37v9M68 21v40M72 32v18M76 22v37M80 12v59M84 31v19M88 26v30M92 20v43M96 5v71M100 26v30M104 21v39M108 12v57M112 24v33M116 31v20M120 15v52M124 27v27M128 35v13M132 23v35M136 34v14M140 21v41M144 35v11M148 30v21M152 35v13M156 38v7M160 31v19M164 36v11M168 38v6M172 36v11M176 39v5M180 40v3M184 38v6M188 40v3" fill="none" stroke="url(#spectrum)" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

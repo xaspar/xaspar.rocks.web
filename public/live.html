@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XasPar LIVE – Song-Voting</title>
+    <link rel="stylesheet" href="card-background.css">
+    <link rel="stylesheet" href="live-layout.css">
+    <link rel="stylesheet" href="hamburger.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap">
+    <style>
+        a { color: #f9acc6; }
+        .live-logo { display: block; width: min(100%, 22rem); height: auto; margin-inline: auto; }
+        #voting-controls { display: flow-root; margin-bottom: .75rem; }
+        [data-voting-phase="active"] #voting-controls {
+            position: sticky;
+            z-index: 1;
+            inset-block-start: 0;
+            padding-block-start: env(safe-area-inset-top);
+            background: rgba(3, 3, 3, .78);
+            backdrop-filter: blur(6px);
+        }
+        @media (max-width: 46rem) {
+            [data-voting-phase="active"] #voting-title { margin-inline: 3.5rem; }
+        }
+        #voting-title { text-align: center; }
+        #voting-notice { margin: -.5rem 0 1rem; text-align: center; color: #b7b7bf; }
+        #budget:not([hidden]) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+            align-items: center;
+            gap: clamp(.35rem, 2vw, 1rem);
+            padding: .6rem clamp(.35rem, 3vw, 1rem);
+            border: 1px solid #b6ada0;
+            border-radius: .85rem;
+            background: linear-gradient(135deg, #17171b, #0b0b10);
+            text-align: center;
+        }
+        #budget-hearts { display: flex; gap: .15rem; }
+        #budget-hearts .heart-icon { width: clamp(1.25rem, 6vw, 2rem); height: auto; }
+        #budget-hearts .heart-icon[data-available] .heart-fill { transform: scale(.4); }
+        #budget-availability { border-inline-start: 2px solid #ffce45; padding-inline-start: .25rem; font-size: .875rem; }
+        #budget-count { display: block; font-size: 1rem; }
+        [data-voting-phase="stopped"] #budget { filter: grayscale(1); color: #b7b7bf; background: #17171b; }
+        #feedback {
+            position: fixed;
+            z-index: 2;
+            inset-inline: 1rem;
+            inset-block-end: max(1rem, env(safe-area-inset-bottom));
+            max-width: 24rem;
+            width: calc(100% - 2rem);
+            margin: 0 auto;
+            padding: .75rem 2.25rem .75rem 1rem;
+            border: 1px solid #ffce75;
+            border-radius: .75rem;
+            background: #17171f;
+            color: #fff;
+            text-align: start;
+            box-shadow: 0 .25rem 1rem #0009;
+        }
+        #feedback-close { position: absolute; inset-block-start: .5rem; inset-inline-end: .75rem; }
+        #status-detail { margin: 0 0 .5rem; color: #ddd; font-size: .875rem; }
+        #reload { margin-bottom: .5rem; }
+        main button {
+            min-width: 48px;
+            min-height: 48px;
+            border: 1px solid #aaa;
+            border-radius: .5rem;
+            background: #181818;
+            color: #f9acc6;
+            font: inherit;
+        }
+        main button:not(:disabled) { cursor: pointer; }
+        main button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+        main button:disabled { opacity: .65; }
+        .heart-vote {
+            display: grid;
+            place-items: center;
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+        .heart-vote[aria-disabled="true"] { cursor: default; opacity: .65; }
+    </style>
+    <script type="module" src="live.js"></script>
+    <script type="module" src="hamburger.js"></script>
+</head>
+<body>
+    <button class="hamburger-btn" id="hamburgerBtn" type="button" aria-label="Menü" aria-expanded="false" aria-controls="hamburgerNav">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+    <nav class="hamburger-nav" id="hamburgerNav" aria-label="Hauptnavigation" aria-hidden="true" inert>
+        <ul>
+            <li><a href="./#about">Über XasPar</a></li>
+            <li><a href="./#performance">Performance</a></li>
+            <li><a href="./#gallery">Galerie</a></li>
+            <li><a href="live.html" aria-current="page">XasPar LIVE</a></li>
+            <li><a href="./#connect">Kontakt</a></li>
+        </ul>
+    </nav>
+    <div class="hamburger-overlay" id="hamburgerOverlay"></div>
+    <main>
+        <h1><img class="live-logo" src="img/logo.xaspar.live.beams.png" alt="XasPar LIVE" width="1774" height="887"></h1>
+        <div id="voting-controls">
+            <h2 id="voting-title">Ihr bestimmt den nächsten Song</h2>
+            <p id="voting-notice" role="status" hidden>Voting noch nicht aktiviert</p>
+            <div id="budget" hidden>
+                <strong>Deine Herzen</strong>
+                <span id="budget-hearts" aria-hidden="true"></span>
+                <span id="budget-availability" role="status"><strong id="budget-count"></strong> verfügbar</span>
+            </div>
+        </div>
+        <section class="now-live" aria-labelledby="now-live-heading" aria-live="polite" aria-atomic="true">
+            <div>
+                <h2 class="now-live-label" id="now-live-heading">Jetzt Live</h2>
+                <p class="now-live-song" aria-live="polite">
+                    <strong class="now-live-title">Noch kein Song live</strong>
+                    <span class="now-live-artist"></span>
+                </p>
+            </div>
+            <div class="now-live-visual">
+                <div class="now-live-votes" hidden>
+                    <span class="vote-count"><span class="vote-number"></span><span class="vote-unit visually-hidden"></span></span>
+                    <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <use class="heart-fill" href="img/heart-outline.svg#heart-shape"/>
+                        <use class="heart-outline" href="img/heart-outline.svg#heart-shape"/>
+                    </svg>
+                </div>
+                <img class="now-live-wave" src="img/live-wave.svg" alt="" width="192" height="82">
+            </div>
+        </section>
+        <div role="status">
+            <button id="feedback" type="button" hidden>
+                Du hast keine Herzen frei. Klicke auf einen bereits gewählten Song, um deine Herzen für diesen Song zurückzunehmen.
+                <span id="feedback-close" aria-hidden="true">×</span>
+                <span class="visually-hidden">Hinweis schließen.</span>
+            </button>
+        </div>
+        <section class="live-ranking" aria-labelledby="ranking-title">
+            <header class="ranking-header">
+                <h2 id="ranking-title" tabindex="-1">Live-Ranking</h2>
+                <span class="ranking-status" id="status" role="status" data-state="connecting">Verbindet …</span>
+            </header>
+            <p id="status-detail" hidden></p>
+            <button id="reload" type="button" hidden>Seite neu laden</button>
+            <ol class="ranking-list" id="ranking" role="list"></ol>
+            <p id="ranking-empty" hidden>Keine weiteren Songs im Ranking.</p>
+        </section>
+        <template id="ranking-entry">
+            <li class="ranking-entry">
+                <span class="rank" aria-hidden="true"></span>
+                <span class="song-details">
+                    <span class="song-title"></span>
+                    <span class="song-artist" hidden></span>
+                </span>
+                <span class="vote-count"><span class="vote-number">0</span><span class="vote-unit visually-hidden"> Herzen</span></span>
+                <button class="heart-vote" type="button" aria-disabled="true"></button>
+            </li>
+        </template>
+        <template id="heart-icon">
+            <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="heart-fill" d="M12 22 3.6 13.6C-2.8 7.2 5.1-.7 12 6.2c6.9-6.9 14.8 1 8.4 7.4Z"/>
+                <path class="heart-outline" d="M12 22 3.6 13.6C-2.8 7.2 5.1-.7 12 6.2c6.9-6.9 14.8 1 8.4 7.4Z"/>
+            </svg>
+        </template>
+        <noscript>Für das Live-Voting muss JavaScript aktiviert sein.</noscript>
+        <a href="datenschutz.html">Datenschutz</a>
+    </main>
+</body>
+</html>

@@ -3,11 +3,11 @@
    Color Palette: Urban Dark + Gold/Neon Accents
    ============================================= */
 
+@import url("card-background.css");
+
 :root {
     /* Color Palette */
     --bg-night-black: #030303;
-    --bg-elevated-dark: #0B0B10;
-    --bg-soft-charcoal: #17171F;
     --text-primary: #F4F4F4;
     --text-secondary: #B8B8C3;
     --accent-gold: #ECBF7C;
@@ -232,7 +232,6 @@ section[id] {
 }
 
 .benefit-card {
-    background: linear-gradient(135deg, var(--bg-elevated-dark), var(--bg-soft-charcoal));
     padding: var(--spacing-lg);
     border-radius: var(--radius-lg);
     border: 1px solid var(--bg-soft-charcoal);
@@ -746,105 +745,4 @@ button:focus {
 .footer-legal-links .footer-legal-sep {
     margin: 0 0.4rem;
     color: var(--bg-soft-charcoal);
-}
-
-/* =============================================
-   HAMBURGER MENU
-   ============================================= */
-
-.hamburger-btn {
-    position: fixed;
-    top: var(--spacing-md);
-    left: var(--spacing-md);
-    z-index: 1001;
-    background: rgba(11, 11, 16, 0.85);
-    backdrop-filter: blur(8px);
-    border: 1px solid var(--bg-soft-charcoal);
-    border-radius: var(--radius-md);
-    padding: 0.5rem 0.625rem;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.hamburger-btn span {
-    display: block;
-    width: 22px;
-    height: 2px;
-    background-color: var(--text-primary);
-    border-radius: 2px;
-    transition: transform 0.3s ease, opacity 0.3s ease;
-}
-
-.hamburger-btn.open span:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
-}
-
-.hamburger-btn.open span:nth-child(2) {
-    opacity: 0;
-}
-
-.hamburger-btn.open span:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
-}
-
-.hamburger-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(3, 3, 3, 0.75);
-    z-index: 999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-}
-
-.hamburger-overlay.open {
-    opacity: 1;
-    pointer-events: all;
-}
-
-.hamburger-nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: min(320px, 85vw);
-    height: 100vh;
-    background: var(--bg-elevated-dark);
-    border-right: 1px solid var(--bg-soft-charcoal);
-    z-index: 1000;
-    transform: translateX(-100%);
-    transition: transform 0.3s ease;
-    padding: var(--spacing-2xl) var(--spacing-xl);
-    display: flex;
-    align-items: center;
-}
-
-.hamburger-nav ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    width: 100%;
-}
-
-.hamburger-nav ul li {
-    margin-bottom: var(--spacing-lg);
-}
-
-.hamburger-nav ul li a {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 5vw, 2rem);
-    font-weight: 800;
-    color: var(--text-primary);
-    text-decoration: none;
-    transition: color 0.2s ease;
-    display: block;
-}
-
-.hamburger-nav ul li a:hover {
-    color: var(--accent-gold);
-}
-
-.hamburger-nav.open {
-    transform: translateX(0);
 }

@@ -1,0 +1,114 @@
+{
+  "id": "xaspar-live-ise",
+  "name": "XasPar LIVE – Show ISE",
+  "songs": [
+    {
+      "id": "walking-on-sunshine",
+      "title": "Walking on Sunshine",
+      "artist": "Katrina and the Waves",
+      "genre": "Pop-Rock"
+    },
+    {
+      "id": "i-want-it-that-way",
+      "title": "I Want It That Way",
+      "artist": "Backstreet Boys",
+      "genre": "Pop"
+    },
+    {
+      "id": "shut-up-and-dance",
+      "title": "Shut Up and Dance",
+      "artist": "Walk The Moon",
+      "genre": "Pop-Rock"
+    },
+    {
+      "id": "tage-wie-diese",
+      "title": "Tage wie diese",
+      "artist": "Die Toten Hosen",
+      "genre": "Rock"
+    },
+    {
+      "id": "dancing-queen",
+      "title": "Dancing Queen",
+      "artist": "ABBA",
+      "genre": "Disco"
+    },
+    {
+      "id": "september",
+      "title": "September",
+      "artist": "Trolls",
+      "genre": "Pop"
+    },
+    {
+      "id": "superstition",
+      "title": "Superstition",
+      "artist": "Stevie Wonder",
+      "genre": "Funk"
+    },
+    {
+      "id": "a-sky-full-of-stars",
+      "title": "A Sky Full of Stars",
+      "artist": "Coldplay",
+      "genre": "Dance-Pop"
+    },
+    {
+      "id": "the-time-of-my-life",
+      "title": "(I've Had) The Time of My Life",
+      "artist": "Bill Medley & Jennifer Warnes",
+      "genre": "Pop"
+    },
+    {
+      "id": "samba-de-janeiro",
+      "title": "Samba de Janeiro",
+      "artist": "Bellini",
+      "genre": "Latin Dance"
+    },
+    {
+      "id": "freed-from-desire",
+      "title": "Freed from Desire",
+      "artist": "Gala",
+      "genre": "Eurodance"
+    },
+    {
+      "id": "aint-no-sunshine",
+      "title": "Ain't No Sunshine",
+      "artist": "DisCovers (Bill Withers)",
+      "genre": "Deep House"
+    },
+    {
+      "id": "junge",
+      "title": "Junge",
+      "artist": "Die Ärzte",
+      "genre": "Punkrock"
+    },
+    {
+      "id": "wonderwall",
+      "title": "Wonderwall",
+      "artist": "Oasis",
+      "genre": "Britpop"
+    },
+    {
+      "id": "angels",
+      "title": "Angels",
+      "artist": "Robbie Williams",
+      "genre": "Pop-Rock"
+    },
+    {
+      "id": "hero",
+      "title": "Hero",
+      "artist": "Mariah Carey",
+      "genre": "Pop"
+    },
+    {
+      "id": "if-i-aint-got-you",
+      "title": "If I Ain't Got You",
+      "artist": "Alicia Keys",
+      "genre": "R&B"
+    },
+    {
+      "id": "careless-whisper",
+      "title": "Careless Whisper",
+      "artist": "George Michael (Wham!)",
+      "genre": "Pop"
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>XasPar LIVE – Künstleransicht</title>
+    <link rel="stylesheet" href="card-background.css">
+    <link rel="stylesheet" href="live-layout.css">
+    <style>
+        input, button { box-sizing: border-box; min-height: 48px; padding: .6rem; font: inherit; }
+        input { display: block; width: 100%; margin: .35rem 0 .75rem; }
+        .ranking-heart { display: grid; place-items: center; width: 48px; height: 48px; }
+        #advance { width: 100%; min-height: 5rem; margin-bottom: .75rem; border: 0; border-radius: .85rem; background: #ffce45; color: #030303; font-size: 1.5rem; font-weight: 800; }
+        .show-actions { display: flex; justify-content: space-between; gap: .5rem; margin-top: .75rem; }
+        .show-actions button {
+            padding: .6rem clamp(.75rem, 3vw, 1.15rem);
+            border: 1px solid var(--action-border);
+            border-radius: .75rem;
+            background: var(--action-background);
+            color: var(--action-color);
+            font-weight: 700;
+        }
+        .show-actions button:enabled:hover { background: var(--action-hover); }
+        .show-actions button:focus-visible { outline: 2px solid var(--action-color); outline-offset: 3px; }
+        #show-action {
+            --action-border: #52966b;
+            --action-background: #172d22;
+            --action-color: #9ce5b5;
+            --action-hover: #224533;
+        }
+        #show-action[data-voting-active] {
+            --action-border: #b38a30;
+            --action-background: #2a2216;
+            --action-color: #ffce75;
+            --action-hover: #42321c;
+        }
+        #reset {
+            --action-border: #c85c65;
+            --action-background: #391c24;
+            --action-color: #ffb3ba;
+            --action-hover: #542530;
+            font-size: .875rem;
+        }
+        button:not(:disabled) { cursor: pointer; }
+        button:disabled { opacity: .55; }
+        #request-error:not(:empty) { margin-block: .75rem; color: #ffce75; }
+        #reset-dialog { max-width: 24rem; border: 1px solid #777; border-radius: .85rem; background: #17171f; color: #fff; }
+        #reset-dialog::backdrop { background: #000a; }
+        .reset-actions { display: flex; justify-content: flex-end; gap: .5rem; }
+    </style>
+    <script type="module" src="next.js"></script>
+</head>
+<body>
+    <main>
+        <form id="login" method="post">
+            <label for="password">Künstler-Passwort</label>
+            <input id="password" type="password" autocomplete="current-password" maxlength="128" required>
+            <button type="submit">Anmelden</button>
+        </form>
+        <div id="request-error" role="alert"></div>
+        <div id="dashboard" hidden>
+            <button id="advance" type="button" hidden disabled>Next Song</button>
+            <section class="now-live" aria-labelledby="current-title">
+                <div>
+                    <h2 class="now-live-label" id="current-title" tabindex="-1">Jetzt Live</h2>
+                    <p class="now-live-song">
+                        <strong class="now-live-title">Noch kein Song live</strong>
+                        <span class="now-live-artist"></span>
+                    </p>
+                </div>
+                <div class="now-live-visual">
+                    <div class="now-live-votes" hidden>
+                        <span class="vote-count"><span class="vote-number"></span><span class="vote-unit visually-hidden"></span></span>
+                        <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <use class="heart-fill" href="img/heart-outline.svg#heart-shape"/>
+                            <use class="heart-outline" href="img/heart-outline.svg#heart-shape"/>
+                        </svg>
+                    </div>
+                    <img class="now-live-wave" src="img/live-wave.svg" alt="" width="192" height="82">
+                </div>
+            </section>
+            <section class="live-ranking" aria-labelledby="next-title">
+                <header class="ranking-header">
+                    <h2 id="next-title">Live-Ranking</h2>
+                    <span class="ranking-status" id="ranking-status" data-state="live" aria-hidden="true">Online</span>
+                </header>
+                <ol class="ranking-list" id="next-songs" role="list"></ol>
+                <p id="empty-ranking" hidden>Keine weiteren Songs im Ranking.</p>
+            </section>
+            <div class="show-actions">
+                <button id="show-action" type="button" disabled>Start Voting</button>
+                <button id="reset" type="button" disabled>Reset Show</button>
+            </div>
+        </div>
+        <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-warning">
+            <form method="dialog">
+                <h2 id="reset-title">Bist du sicher?</h2>
+                <p id="reset-warning">Alle vergebenen Herzen und der Showfortschritt werden gelöscht.</p>
+                <div class="reset-actions">
+                    <button value="no" autofocus>Nein</button>
+                    <button value="yes">Ja</button>
+                </div>
+            </form>
+        </dialog>
+        <template id="ranking-entry">
+            <li class="ranking-entry">
+                <span class="rank" aria-hidden="true"></span>
+                <span class="song-details">
+                    <span class="song-title"></span>
+                    <span class="song-artist" hidden></span>
+                </span>
+                <span class="vote-count"><span class="vote-number"></span><span class="vote-unit visually-hidden"></span></span>
+                <span class="ranking-heart" aria-hidden="true"></span>
+            </li>
+        </template>
+        <noscript>Für die Künstleransicht muss JavaScript aktiviert sein.</noscript>
+    </main>
+</body>
+</html>

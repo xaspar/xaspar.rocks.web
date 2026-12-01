@@ -1,0 +1,13 @@
+{
+  "name": "xaspar-rocks-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.0"
+  }
+}
