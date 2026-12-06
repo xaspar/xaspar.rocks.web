@@ -27,38 +27,41 @@
             </p>
 
             <h2>2. Hosting</h2>
-            <p>Diese Website wird über <strong>GitHub Pages</strong> gehostet, einem Dienst der GitHub, Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA. Beim Aufruf der Website werden automatisch Verbindungsdaten erfasst und in Server-Logfiles gespeichert. Dazu gehören:</p>
+            <p>Diese Website und der Dienst für das Live-Voting werden über <strong>Cloudflare Workers</strong> bereitgestellt, einen Dienst der Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA. Um die Website auszuliefern und sicher zu betreiben, verarbeitet Cloudflare technische Verbindungs- und Zugriffsdaten. Dazu können gehören:</p>
             <ul>
-                <li>IP-Adresse des anfragenden Rechners</li>
+                <li>IP-Adresse des anfragenden Geräts</li>
                 <li>Datum und Uhrzeit des Zugriffs</li>
-                <li>Aufgerufene Seite / Datei</li>
-                <li>Browser-Typ und -Version</li>
-                <li>Betriebssystem</li>
-                <li>Referrer-URL</li>
+                <li>Aufgerufene Seite oder Datei</li>
+                <li>Vom Browser übermittelte Angaben wie Browsertyp und gegebenenfalls die zuvor besuchte Seite (Referrer)</li>
             </ul>
-            <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am sicheren und fehlerfreien Betrieb der Website). Die Daten werden nach spätestens 30 Tagen gelöscht. Weitere Informationen zum Datenschutz bei GitHub finden sich unter <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">docs.github.com/privacy</a>.</p>
+            <p>Für die Fehlerdiagnose sind Cloudflare Workers Logs aktiviert. Dabei können technische Angaben zu Anfragen und Fehlern protokolliert werden. Diese Protokolle sind von der Abstimmungsdatenbank getrennt. Rechtsgrundlage für das Hosting und die Fehlerdiagnose ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am sicheren und fehlerfreien Betrieb der Website). Dabei kann es zu einer Verarbeitung in den USA kommen. Weitere Informationen finden Sie in der <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von Cloudflare</a>.</p>
 
             <h2>3. Google Fonts</h2>
-            <p>Diese Website nutzt Schriftarten des Dienstes Google Fonts der Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA. Beim Aufruf der Seite lädt der Browser die benötigten Schriften direkt von Google-Servern. Dabei wird die IP-Adresse des Besuchers an Google übermittelt.</p>
+            <p>Die Startseite, die Druckansicht, das Impressum und diese Datenschutzerklärung binden die Schriftarten Inter und Montserrat ein. Die öffentliche Voting-Seite bindet Montserrat ein. Der Browser ruft das Stylesheet über <code>fonts.googleapis.com</code> ab und lädt die benötigten Schriftdateien von <code>fonts.gstatic.com</code>. Dabei wird Ihre IP-Adresse an Google übermittelt. Anbieter ist die Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA.</p>
             <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Weitere Informationen zum Datenschutz bei Google finden sich unter <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>.</p>
 
             <h2>4. Font Awesome (CDN)</h2>
-            <p>Diese Website verwendet Icons des Dienstes Font Awesome, bereitgestellt über das CDN von Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA. Beim Laden der Icons wird die IP-Adresse des Besuchers an Cloudflare-Server übermittelt.</p>
+            <p>Die Startseite verwendet Font Awesome für Symbole, etwa für die Social-Media-Links. Der Browser lädt das Stylesheet und die benötigten Icon-Schriften über das von Cloudflare betriebene CDN <code>cdnjs.cloudflare.com</code>. Dabei wird Ihre IP-Adresse an Cloudflare übermittelt. Dafür müssen Sie keinen Social-Media-Link anklicken.</p>
             <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Weitere Informationen unter <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">cloudflare.com/privacypolicy</a>.</p>
 
             <h2>5. Lokaler Speicher (localStorage)</h2>
-            <p>Diese Website speichert die Sprachpräferenz des Besuchers (Deutsch/Englisch) im lokalen Speicher des Browsers (<code>localStorage</code>). Es handelt sich dabei um keinen Cookie. Die Daten verlassen den Browser nicht und werden nicht an Dritte übermittelt. Sie können den lokalen Speicher jederzeit in den Browser-Einstellungen löschen.</p>
-            <p>Für das Song-Voting auf <a href="live.html">XasPar LIVE</a> speichert der Browser eine zufällige Gastkennung im lokalen Speicher. Diese wird an den Voting-Dienst auf Cloudflare Workers übertragen. Dort werden die vergebenen Herzen pro Song, Show und Gastkennung gespeichert, damit das Limit von drei Herzen eingehalten und die eigene Auswahl beim erneuten Besuch angezeigt werden kann. Andere Gäste sehen nur die Gesamtzahlen.</p>
+            <p>Diese Website speichert Ihre Sprachpräferenz (Deutsch/Englisch) im lokalen Speicher des Browsers (<code>localStorage</code>), nicht in einem Cookie. Die Sprachpräferenz bleibt im Browser und wird nicht an Dritte übermittelt. Sie können die gespeicherten Website-Daten jederzeit in den Browser-Einstellungen löschen.</p>
 
-            <h2>6. Externe Links</h2>
-            <p>Diese Website enthält Links zu Instagram, TikTok und YouTube. Durch das Anklicken dieser Links verlassen Sie diese Website. Wir haben keinen Einfluss auf die Datenverarbeitungspraktiken dieser Plattformen. Es gelten die jeweiligen Datenschutzerklärungen der Anbieter:</p>
+            <h2>6. Live-Voting</h2>
+            <p>Die Startseite fragt den aktuellen Voting-Status auf derselben Website ab, damit der Link zum Voting nur bei laufender Abstimmung hervorgehoben wird. Bei dieser Statusabfrage wird keine Gastkennung übermittelt.</p>
+            <p>Für die Teilnahme am Song-Voting auf <a href="live.html">XasPar LIVE</a> benötigen Sie kein Konto. Beim Öffnen der Voting-Seite erzeugt Ihr Browser eine zufällige Gastkennung, sofern keine vorhanden ist. Der Browser speichert sie in <code>localStorage</code> und sendet sie beim Verbindungsaufbau an den Voting-Dienst. So erkennt der Dienst dieselbe Gastkennung beim erneuten Besuch mit demselben Browserprofil wieder. Er prüft nicht Ihre Identität als Person.</p>
+            <p>Der Voting-Dienst speichert die Anzahl vergebener Herzen je Show, Song und Gastkennung in einer SQLite-Datenbank bei Cloudflare (Durable Objects). So kann er das Limit von drei Herzen pro Gastkennung und Show einhalten und Ihnen Ihre eigene Auswahl wieder anzeigen. Die Stimmen werden ohne Namen, E-Mail-Adresse oder IP-Adresse in der Abstimmungsdatenbank gespeichert. Weil mehrere Stimmen derselben Gastkennung zugeordnet werden können, sind die Abstimmungsdaten pseudonymisiert. Andere Gäste sehen nur die Gesamtzahlen pro Song. Technische Zugriffsdaten beim Hosting werden davon getrennt verarbeitet (siehe Abschnitt 2).</p>
+            <p>Nach Ende der Show können berechtigte Personen die Show manuell zurücksetzen. Dadurch werden die gespeicherten Stimmen aus der aktiven Abstimmungsdatenbank gelöscht. Eine automatische Löschung bei Showende findet nicht statt. Cloudflare ermöglicht die Wiederherstellung früherer Datenbankstände für bis zu 30 Tage. Die Gastkennung im Browser wird durch das Zurücksetzen der Show nicht entfernt. Wenn Sie die Website-Daten im Browser löschen, wird beim erneuten Öffnen der Voting-Seite eine neue Gastkennung erzeugt.</p>
+
+            <h2>7. Externe Links</h2>
+            <p>Instagram, TikTok und YouTube sind nur verlinkt. Die Website bindet keine Videos, Feeds oder Widgets dieser Plattformen ein. Wenn Sie einen Link anklicken, öffnen Sie die jeweilige Plattform. Dort gelten die Datenschutzerklärungen der Anbieter:</p>
             <ul>
                 <li><a href="https://privacycenter.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram / Meta Datenschutzrichtlinie</a></li>
                 <li><a href="https://www.tiktok.com/legal/page/eea/privacy-policy/de-DE" target="_blank" rel="noopener noreferrer">TikTok Datenschutzrichtlinie</a></li>
                 <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">YouTube / Google Datenschutzrichtlinie</a></li>
             </ul>
 
-            <h2>7. Ihre Rechte</h2>
+            <h2>8. Ihre Rechte</h2>
             <p>Sie haben gegenüber dem Verantwortlichen folgende Rechte hinsichtlich Ihrer personenbezogenen Daten:</p>
             <ul>
                 <li>Recht auf Auskunft (Art. 15 DSGVO)</li>
@@ -70,7 +73,7 @@
             </ul>
             <p>Zur Ausübung Ihrer Rechte wenden Sie sich bitte an: <a class="js-email" data-u="contact" data-d="xaspar.rocks"></a></p>
 
-            <h2>8. Beschwerderecht</h2>
+            <h2>9. Beschwerderecht</h2>
             <p>Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde über die Verarbeitung Ihrer personenbezogenen Daten zu beschweren. Zuständige Aufsichtsbehörde für Baden-Württemberg ist:</p>
             <p>
                 Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg<br>
