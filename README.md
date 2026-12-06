@@ -12,6 +12,7 @@ Bearbeite [`show.json`](./show.json):
 - `id`: Für jede neue Show eine **neue, eindeutige ID** vergeben, z. B. `staufen-2027-05-14`. Eine bereits verwendete ID behält ihre Stimmen.
 - `name`: Name der Show in der Live-API; die Voting-Seite zeigt stattdessen „Ihr bestimmt den nächsten Song“.
 - `songs`: Mindestens ein Song mit je einer eindeutigen, stabilen `id` und einem `title`. Ein optionaler `artist` wird im Live-Ranking unter dem Titel angezeigt. IDs bestehen aus Kleinbuchstaben, Ziffern und Bindestrichen, beginnen alphanumerisch und sind maximal 64 Zeichen lang. Bei Gleichstand zählt die Reihenfolge im Array.
+- `genre`: Optionales Genre pro Song. Auf der öffentlichen Voting-Seite erscheint es als kompaktes Label im Ranking und bei „Jetzt Live“.
 
 Frontend und Backend beziehen die Konfiguration aus derselben Datei. Nach einem Deployment mit geänderter Konfiguration erkennen geöffnete Seiten die Änderung beim Wiederverbinden oder bei der regelmäßigen Prüfung (bei aktiver Seite etwa alle 30 Sekunden) und bitten um einen Reload. Änderungen an Titeln oder Reihenfolge setzen Herzen nicht zurück. Wird ein Song entfernt, werden seine Herzen gelöscht und für die betroffenen Gäste wieder frei.
 

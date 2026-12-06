@@ -61,6 +61,18 @@
         #feedback-close { position: absolute; inset-block-start: .5rem; inset-inline-end: .75rem; }
         #status-detail { margin: 0 0 .5rem; color: #ddd; font-size: .875rem; }
         #reload { margin-bottom: .5rem; }
+        .song-meta { display: block; }
+        .song-meta .song-artist:not([hidden]), .song-meta .now-live-artist:not([hidden]) { display: inline; }
+        .song-genre:not([hidden]) {
+            display: inline-block;
+            max-width: 100%;
+            padding-inline: .4em;
+            border-radius: .35rem;
+            background: #282638;
+            color: #e0dbff;
+            font-size: .7rem;
+            line-height: 1.4;
+        }
         main button {
             min-width: 48px;
             min-height: 48px;
@@ -117,7 +129,10 @@
                 <h2 class="now-live-label" id="now-live-heading">Jetzt Live</h2>
                 <p class="now-live-song" aria-live="polite">
                     <strong class="now-live-title">Noch kein Song live</strong>
-                    <span class="now-live-artist"></span>
+                    <span class="song-meta">
+                        <span class="now-live-artist" hidden></span>
+                        <span class="song-genre" hidden></span>
+                    </span>
                 </p>
             </div>
             <div class="now-live-visual">
@@ -153,7 +168,10 @@
                 <span class="rank" aria-hidden="true"></span>
                 <span class="song-details">
                     <span class="song-title"></span>
-                    <span class="song-artist" hidden></span>
+                    <span class="song-meta">
+                        <span class="song-artist" hidden></span>
+                        <span class="song-genre" hidden></span>
+                    </span>
                 </span>
                 <span class="vote-count"><span class="vote-number">0</span><span class="vote-unit visually-hidden"> Herzen</span></span>
                 <button class="heart-vote" type="button" aria-disabled="true"></button>

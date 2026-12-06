@@ -11,6 +11,7 @@ const rankingTitle = document.querySelector('#ranking-title');
 const rankingEmpty = document.querySelector('#ranking-empty');
 const nowLiveTitle = document.querySelector('.now-live-title');
 const nowLiveArtist = document.querySelector('.now-live-artist');
+const nowLiveGenre = document.querySelector('.now-live .song-genre');
 const nowLiveVotes = document.querySelector('.now-live-votes');
 const entry = document.querySelector('#ranking-entry');
 const heartIcon = document.querySelector('#heart-icon').content.firstElementChild;
@@ -80,7 +81,13 @@ function cycleHeart(id) {
     updateButtons();
 }
 
-function addSong({ id, title, artist }, index) {
+function setSongDetail(label, value) {
+    const text = typeof value === 'string' ? value.trim() : '';
+    if (label.textContent !== text) label.textContent = text;
+    label.toggleAttribute('hidden', !text);
+}
+
+function addSong({ id, title, artist, genre }, index) {
     const row = entry.content.firstElementChild.cloneNode(true);
     const rank = row.querySelector('.rank');
     const count = row.querySelector('.vote-number');
@@ -89,11 +96,8 @@ function addSong({ id, title, artist }, index) {
     heart.append(heartIcon.cloneNode(true));
     rank.textContent = String(index + 1).padStart(2, '0');
     row.querySelector('.song-title').textContent = title;
-    if (artist) {
-        const label = row.querySelector('.song-artist');
-        label.textContent = artist;
-        label.hidden = false;
-    }
+    setSongDetail(row.querySelector('.song-artist'), artist);
+    setSongDetail(row.querySelector('.song-genre'), genre);
     heart.addEventListener('click', () => cycleHeart(id));
     list.append(row);
     rows.set(id, { row, rank, count, unit, heart, title });
@@ -145,9 +149,9 @@ function renderRanking(ranking) {
 function renderCurrentSong(id, votes) {
     const song = show.songs.find(song => song.id === id);
     const title = song?.title ?? 'Noch kein Song live';
-    const detail = song?.artist ?? '';
     if (nowLiveTitle.textContent !== title) nowLiveTitle.textContent = title;
-    if (nowLiveArtist.textContent !== detail) nowLiveArtist.textContent = detail;
+    setSongDetail(nowLiveArtist, song?.artist);
+    setSongDetail(nowLiveGenre, song?.genre);
     nowLiveVotes.hidden = votes === null;
     nowLiveVotes.dataset.hearts = Math.min(votes ?? 0, 3);
     nowLiveVotes.querySelector('.vote-number').textContent = votes ?? '';
