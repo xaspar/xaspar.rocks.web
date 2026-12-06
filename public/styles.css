@@ -167,10 +167,78 @@ section[id] {
 }
 
 .hero-logo {
+    display: block;
+    margin-inline: auto;
     width: 100%;
     max-width: 500px;
     height: auto;
     object-fit: contain;
+}
+
+.hero-live-link:not([hidden]) {
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 35%);
+    align-items: center;
+    gap: clamp(0.75rem, 3vw, 1.25rem);
+    width: min(100%, 25rem);
+    min-height: 48px;
+    margin-top: var(--spacing-md);
+    padding: 0.85rem clamp(0.9rem, 4vw, 1.35rem);
+    border: 1px solid #9379ff;
+    border-radius: var(--radius-md);
+    background:
+        linear-gradient(117deg, transparent 63%, #4b90ff55 67%, #92c9ff9c 68%, transparent 69%),
+        linear-gradient(128deg, transparent 72%, #963dff70 78%, #d9a1ffa6 79%, transparent 81%),
+        radial-gradient(ellipse at top right, #392671, transparent 70%),
+        linear-gradient(135deg, var(--bg-elevated-dark), #15152e);
+    box-shadow: 0 0 1.5rem #6952ef70;
+    font-family: var(--font-display);
+    text-align: left;
+    text-decoration: none;
+}
+
+.hero-live-link:hover {
+    border-color: #a1d7ff;
+    box-shadow: 0 0 1.75rem #6289ffb0;
+}
+
+.hero-live-label,
+.hero-live-cta {
+    display: block;
+}
+
+.hero-live-label {
+    color: #c8baff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.hero-live-cta {
+    color: var(--accent-gold);
+    font-size: clamp(1rem, 4vw, 1.25rem);
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.hero-live-wave {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 0 0.35rem #7b5bff);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero-live-link:not([hidden]) .hero-live-wave {
+        animation: hero-live-wave 1.6s ease-in-out infinite;
+    }
+}
+
+@keyframes hero-live-wave {
+    0%, 100% { transform: scaleY(0.7); }
+    24% { transform: scaleY(1.12); }
+    46% { transform: scaleY(0.8); }
+    68% { transform: scaleY(1.2); }
 }
 
 /* =============================================

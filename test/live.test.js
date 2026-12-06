@@ -296,12 +296,21 @@ test('only the artist controls the show; hearts stay assigned until their song s
         return response.json();
     }
 
+    async function expectPublicPhase(server, phase) {
+        const response = await fetch(`${server.origin}/api/live/status`);
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get('cache-control'), 'no-store');
+        assert.deepEqual(await response.json(), { phase });
+    }
+
     assert.equal((await artist(server, undefined, '')).status, 401);
     const inactive = await (await artist(server)).json();
     assert.equal(inactive.phase, 'stopped');
+    await expectPublicPhase(server, 'stopped');
     assert.equal((await artist(server, lifecycle(inactive, 'start'), '')).status, 401);
     assert.equal((await artist(server, request(inactive, null))).status, 409);
     const state = await changePhase(server, 'start', inactive);
+    await expectPublicPhase(server, 'active');
     assert.deepEqual(state.nextSongs.map(song => song.id), [first, second, third]);
     assert.equal(state.currentSong, null);
     assert.equal((await artist(server, request(state), randomUUID())).status, 401);
@@ -399,6 +408,7 @@ test('only the artist controls the show; hearts stay assigned until their song s
         const response = await artist(active, reset(playing));
         assert.equal(response.status, 200);
         const cleared = await response.json();
+        await expectPublicPhase(active, 'stopped');
         assert.equal(cleared.currentSong, null);
         assert.deepEqual(cleared.nextSongs.map(({ id, votes }) => [id, votes]), [[first, 0], [second, 0], [third, 0]]);
         await expectSnapshot(guest, inactive, noHearts);
@@ -420,6 +430,7 @@ test('only the artist controls the show; hearts stay assigned until their song s
         await expectSnapshot(rejoined, otherVoted, selection({ [second]: 1, [fourth]: 1 }, 1, ack));
         assert.equal((await artist(restarted, lifecycle(replaying, 'stop'), '')).status, 401);
         const paused = await changePhase(restarted, 'stop', replaying);
+        await expectPublicPhase(restarted, 'stopped');
         const pausedRanking = { ...otherVoted, phase: 'stopped' };
         const assigned = selection({ [second]: 1, [fourth]: 1 }, 1);
         assert.deepEqual(paused.currentSong, replaying.currentSong);
@@ -432,6 +443,7 @@ test('only the artist controls the show; hearts stay assigned until their song s
         const fourthLive = liveRanking(fourth, 1, [first, 0], [third, 0]);
         await expectSnapshot(rejoined, { ...fourthLive, phase: 'stopped' }, selection({ [fourth]: 1 }, 2));
         const resumed = await changePhase(restarted, 'start');
+        await expectPublicPhase(restarted, 'active');
         assert.deepEqual(resumed.currentSong, next.currentSong);
         await expectSnapshot(rejoined, fourthLive, selection({ [fourth]: 1 }, 2));
         rejoined.send('cycle-vote', { songId: first });

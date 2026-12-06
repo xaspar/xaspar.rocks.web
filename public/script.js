@@ -11,6 +11,7 @@
 
 const translations = {
     de: {
+        'hero-live-cta': 'Jetzt live abstimmen',
         'about-title': 'Wer ist XasPar?',
         'about-lead': 'XasPar ist der außergew\u00f6hnliche Live-Act für dein Event — ein Saxophonist und Rapper, der plötzlich auftaucht und alle zum tanzen, singen und träumen bringt. Mit vielen Jahren Bühnenerfahrung, mitreißender Energie und echter Leidenschaft fürs Publikum und die Musik. Flash-Mob-Feeling und Gänsehaut garantiert.',
         'perf-title': 'Die Performance',
@@ -41,6 +42,7 @@ const translations = {
         'footer-copyright': '\u00a9 2026 XasPar. Alle Rechte vorbehalten.',
     },
     en: {
+        'hero-live-cta': 'Vote live now',
         'about-title': 'Who is XasPar?',
         'about-lead': "XasPar is the extraordinary live act for your event \u2014 a saxophone player and rapper who suddenly appears and gets everyone dancing, singing, and dreaming. With many years of stage experience, infectious energy, and genuine passion for the crowd and the music. Flash mob feeling and goosebumps guaranteed.",
         'perf-title': 'The Performance',
@@ -97,6 +99,30 @@ function setLang(lang) {
 
     localStorage.setItem('xaspar-lang', lang);
 }
+
+const liveLink = document.getElementById('hero-live-link');
+let checkingVotingPhase = false;
+
+async function refreshVotingLink() {
+    if (document.hidden || checkingVotingPhase) return;
+    checkingVotingPhase = true;
+    try {
+        const response = await fetch('/api/live/status', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const { phase } = await response.json();
+        if (phase !== 'active' && phase !== 'stopped') throw new Error('Invalid voting phase');
+        liveLink.hidden = phase !== 'active';
+    } catch (error) {
+        liveLink.hidden = true;
+        console.warn('Could not check live voting status:', error);
+    } finally {
+        checkingVotingPhase = false;
+    }
+}
+
+refreshVotingLink();
+window.setInterval(refreshVotingLink, 5000);
+document.addEventListener('visibilitychange', refreshVotingLink);
 
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.lang-btn').forEach(btn => {

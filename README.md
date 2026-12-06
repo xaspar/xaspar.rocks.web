@@ -3,6 +3,7 @@
 Cloudflare Workers liefert die statische Website aus [`public/`](./public/) aus. Die öffentlichen URLs enthalten kein `/public/`: `/live.html` öffnet das Song-Voting (Wrangler leitet auf `/live` um). Worker-Code, Show-Konfiguration und Tests bleiben außerhalb des öffentlichen Verzeichnisses. Die Live-API läuft im selben Worker. Wrangler bündelt den Worker; es gibt keinen separaten Frontend-Build.
 
 Über das Hamburger-Menü der Voting-Seite gelangst du zu den Abschnitten der Startseite.
+Während das Voting aktiv ist, erscheint auf der Startseite direkt unter dem XasPar-Logo der Link **Jetzt live abstimmen** mit blau-violetten Lichtstrahlen und einer animierten Live-Wave. Ist im System weniger Bewegung eingestellt, bleibt die Welle statisch. Die sichtbare Startseite prüft den Voting-Status beim Öffnen und danach alle fünf Sekunden; bei Stop oder Reset verschwindet der Link bei der nächsten Prüfung.
 
 ## Show konfigurieren
 

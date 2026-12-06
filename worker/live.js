@@ -17,6 +17,7 @@ if (songIds.size !== show.songs.length) throw new Error('Duplicate song IDs in s
 const protocol = 9;
 const heartLimit = 3;
 const artistPath = '/api/live/artist';
+const statusPath = '/api/live/status';
 const noCache = { headers: { 'Cache-Control': 'no-store' } };
 const digest = value => crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
 let revision;
@@ -42,13 +43,14 @@ export default {
             }
             return env.VOTES.getByName(show.id).fetch(request);
         }
-        if (url.pathname !== '/api/live/show' && url.pathname !== '/api/live/socket') {
+        if (url.pathname !== '/api/live/show' && url.pathname !== '/api/live/socket' && url.pathname !== statusPath) {
             return new Response('Not found', { status: 404 });
         }
         if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
         if (url.pathname === '/api/live/show') {
             return Response.json({ ...show, protocol, heartLimit, revision: await showRevision() }, noCache);
         }
+        if (url.pathname === statusPath) return env.VOTES.getByName(show.id).fetch(request);
         if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
             return new Response('Expected WebSocket', { status: 426 });
         }
@@ -94,7 +96,9 @@ export class ShowVoting extends DurableObject {
     }
 
     fetch(request) {
-        if (new URL(request.url).pathname === artistPath) return this.artist(request);
+        const { pathname } = new URL(request.url);
+        if (pathname === artistPath) return this.artist(request);
+        if (pathname === statusPath) return Response.json({ phase: this.performance().phase }, noCache);
         const [client, server] = Object.values(new WebSocketPair());
         this.ctx.acceptWebSocket(server);
         return new Response(null, { status: 101, webSocket: client });
