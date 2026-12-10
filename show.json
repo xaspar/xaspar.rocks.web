@@ -39,6 +39,12 @@
       "genre": "Pop"
     },
     {
+      "id": "man-in-the-mirror",
+      "title": "Man in the Mirror",
+      "artist": "Michael Jackson",
+      "genre": "Pop"
+    },
+    {
       "id": "superstition",
       "title": "Superstition",
       "artist": "Stevie Wonder",
@@ -69,10 +75,10 @@
       "genre": "Eurodance"
     },
     {
-      "id": "aint-no-sunshine",
-      "title": "Ain't No Sunshine",
-      "artist": "DisCovers (Bill Withers)",
-      "genre": "Deep House"
+      "id": "ein-kompliment",
+      "title": "Ein Kompliment",
+      "artist": "Sportfreunde Stiller",
+      "genre": "Rock"
     },
     {
       "id": "junge",
