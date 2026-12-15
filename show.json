@@ -1,12 +1,12 @@
 {
-  "id": "xaspar-live-ise",
-  "name": "XasPar LIVE – Show ISE",
+  "id": "xaspar-live-show-smooth",
+  "name": "XasPar LIVE – Smooth",
   "songs": [
     {
-      "id": "walking-on-sunshine",
-      "title": "Walking on Sunshine",
-      "artist": "Katrina and the Waves",
-      "genre": "Pop-Rock"
+      "id": "a-sky-full-of-stars",
+      "title": "A Sky Full of Stars",
+      "artist": "The Cooltrane Quartet (Coldplay)",
+      "genre": "Jazz"
     },
     {
       "id": "i-want-it-that-way",
@@ -15,94 +15,16 @@
       "genre": "Pop"
     },
     {
-      "id": "shut-up-and-dance",
-      "title": "Shut Up and Dance",
-      "artist": "Walk The Moon",
-      "genre": "Pop-Rock"
-    },
-    {
-      "id": "tage-wie-diese",
-      "title": "Tage wie diese",
-      "artist": "Die Toten Hosen",
-      "genre": "Rock"
-    },
-    {
-      "id": "dancing-queen",
-      "title": "Dancing Queen",
-      "artist": "ABBA",
-      "genre": "Disco"
-    },
-    {
-      "id": "september",
-      "title": "September",
-      "artist": "Trolls",
+      "id": "a-thousand-years",
+      "title": "A Thousand Years",
+      "artist": "Christina Perri",
       "genre": "Pop"
     },
     {
       "id": "man-in-the-mirror",
       "title": "Man in the Mirror",
-      "artist": "Michael Jackson",
-      "genre": "Pop"
-    },
-    {
-      "id": "superstition",
-      "title": "Superstition",
-      "artist": "Stevie Wonder",
+      "artist": "Scary Pockets & Rozzi (Michael Jackson)",
       "genre": "Funk"
-    },
-    {
-      "id": "a-sky-full-of-stars",
-      "title": "A Sky Full of Stars",
-      "artist": "Coldplay",
-      "genre": "Dance-Pop"
-    },
-    {
-      "id": "the-time-of-my-life",
-      "title": "(I've Had) The Time of My Life",
-      "artist": "Bill Medley & Jennifer Warnes",
-      "genre": "Pop"
-    },
-    {
-      "id": "samba-de-janeiro",
-      "title": "Samba de Janeiro",
-      "artist": "Bellini",
-      "genre": "Latin Dance"
-    },
-    {
-      "id": "freed-from-desire",
-      "title": "Freed from Desire",
-      "artist": "Gala",
-      "genre": "Eurodance"
-    },
-    {
-      "id": "ein-kompliment",
-      "title": "Ein Kompliment",
-      "artist": "Sportfreunde Stiller",
-      "genre": "Rock"
-    },
-    {
-      "id": "junge",
-      "title": "Junge",
-      "artist": "Die Ärzte",
-      "genre": "Punkrock"
-    },
-    {
-      "id": "wonderwall",
-      "title": "Wonderwall",
-      "artist": "Oasis",
-      "genre": "Britpop"
-    },
-    {
-      "id": "angels",
-      "title": "Angels",
-      "artist": "Robbie Williams",
-      "genre": "Pop-Rock"
-    },
-    {
-      "id": "hero",
-      "title": "Hero",
-      "artist": "Mariah Carey",
-      "genre": "Pop"
     },
     {
       "id": "if-i-aint-got-you",
@@ -111,10 +33,47 @@
       "genre": "R&B"
     },
     {
-      "id": "careless-whisper",
-      "title": "Careless Whisper",
-      "artist": "George Michael (Wham!)",
+      "id": "confetti",
+      "title": "Confetti",
+      "artist": "Tori Kelly",
+      "genre": "Soul-Pop"
+    },
+    {
+      "id": "every-breath-you-take",
+      "title": "Every Breath You Take",
+      "artist": "Karen Souza (The Police)",
+      "genre": "Jazz"
+    },
+    {
+      "id": "aint-no-sunshine",
+      "title": "Ain't No Sunshine",
+      "artist": "Karen Souza (Bill Withers)",
+      "genre": "Jazz"
+    },
+    {
+      "id": "forget-me",
+      "title": "Forget Me",
+      "artist": "Lewis Capaldi",
       "genre": "Pop"
+    },
+    {
+      "id": "everybody-wants-to-rule-the-world",
+      "title": "Everybody Wants to Rule the World",
+      "artist": "Scary Pockets & Cory Henry (Tears for Fears)",
+      "genre": "Funk"
+    },
+    {
+      "id": "lets-stay-together",
+      "title": "Let's Stay Together",
+      "artist": "Michael McDonald & David Garfield (Al Green)",
+      "genre": "Soul"
+    },
+    {
+      "id": "human-nature",
+      "title": "Human Nature",
+      "artist": "Boyce Avenue (Michael Jackson)",
+      "genre": "Acoustic Pop"
     }
   ]
 }
+

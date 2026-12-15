@@ -1,0 +1,85 @@
+{
+  "id": "xaspar-live-show-smooth",
+  "name": "XasPar LIVE – Smooth",
+  "songs": [
+    {
+      "id": "a-sky-full-of-stars",
+      "title": "A Sky Full of Stars",
+      "artist": "The Cooltrane Quartet (Coldplay)",
+      "genre": "Jazz"
+    },
+    {
+      "id": "i-want-it-that-way",
+      "title": "I Want It That Way",
+      "artist": "Backstreet Boys",
+      "genre": "Pop"
+    },
+    {
+      "id": "a-thousand-years",
+      "title": "A Thousand Years",
+      "artist": "Christina Perri",
+      "genre": "Pop"
+    },
+    {
+      "id": "man-in-the-mirror",
+      "title": "Man in the Mirror",
+      "artist": "Scary Pockets & Rozzi (Michael Jackson)",
+      "genre": "Funk"
+    },
+    {
+      "id": "if-i-aint-got-you",
+      "title": "If I Ain't Got You",
+      "artist": "Alicia Keys",
+      "genre": "R&B"
+    },
+    {
+      "id": "confetti",
+      "title": "Confetti",
+      "artist": "Tori Kelly",
+      "genre": "Soul-Pop"
+    },
+    {
+      "id": "every-breath-you-take",
+      "title": "Every Breath You Take",
+      "artist": "Karen Souza (The Police)",
+      "genre": "Jazz"
+    },
+    {
+      "id": "aint-no-sunshine",
+      "title": "Ain't No Sunshine",
+      "artist": "Karen Souza (Bill Withers)",
+      "genre": "Jazz"
+    },
+    {
+      "id": "forget-me",
+      "title": "Forget Me",
+      "artist": "Lewis Capaldi",
+      "genre": "Pop"
+    },
+    {
+      "id": "hero",
+      "title": "Hero",
+      "artist": "Mariah Carey",
+      "genre": "Pop"
+    },
+    {
+      "id": "everybody-wants-to-rule-the-world",
+      "title": "Everybody Wants to Rule the World",
+      "artist": "Scary Pockets & Cory Henry (Tears for Fears)",
+      "genre": "Funk"
+    },
+    {
+      "id": "lets-stay-together",
+      "title": "Let's Stay Together",
+      "artist": "Michael McDonald & David Garfield (Al Green)",
+      "genre": "Soul"
+    },
+    {
+      "id": "human-nature",
+      "title": "Human Nature",
+      "artist": "Boyce Avenue (Michael Jackson)",
+      "genre": "Acoustic Pop"
+    }
+  ]
+}
+
