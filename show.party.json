@@ -3,12 +3,6 @@
   "name": "XasPar LIVE – Party",
   "songs": [
     {
-      "id": "walking-on-sunshine",
-      "title": "Walking on Sunshine",
-      "artist": "Katrina and the Waves",
-      "genre": "Pop-Rock"
-    },
-    {
       "id": "i-want-it-that-way",
       "title": "I Want It That Way",
       "artist": "Backstreet Boys",
@@ -105,16 +99,22 @@
       "genre": "Pop"
     },
     {
-      "id": "if-i-aint-got-you",
-      "title": "If I Ain't Got You",
-      "artist": "Alicia Keys",
-      "genre": "R&B"
-    },
-    {
       "id": "careless-whisper",
       "title": "Careless Whisper",
       "artist": "George Michael (Wham!)",
       "genre": "Pop"
+    },
+    {
+      "id": "bella-napoli",
+      "title": "Bella Napoli",
+      "artist": "Roy Bianco & Die Abbruzanti Boys",
+      "genre": "Schlager"
+    },
+    {
+      "id": "narcotic",
+      "title": "Narcotic",
+      "artist": "Liquido",
+      "genre": "Rock"
     }
   ]
 }

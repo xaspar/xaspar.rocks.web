@@ -1,13 +1,7 @@
 {
-  "id": "xaspar-live-show-smooth",
-  "name": "XasPar LIVE – Smooth",
+  "id": "xaspar-live-party",
+  "name": "XasPar LIVE – Party",
   "songs": [
-    {
-      "id": "a-sky-full-of-stars",
-      "title": "A Sky Full of Stars",
-      "artist": "The Cooltrane Quartet (Coldplay)",
-      "genre": "Jazz"
-    },
     {
       "id": "i-want-it-that-way",
       "title": "I Want It That Way",
@@ -15,65 +9,112 @@
       "genre": "Pop"
     },
     {
-      "id": "a-thousand-years",
-      "title": "A Thousand Years",
-      "artist": "Christina Perri",
+      "id": "shut-up-and-dance",
+      "title": "Shut Up and Dance",
+      "artist": "Walk The Moon",
+      "genre": "Pop-Rock"
+    },
+    {
+      "id": "tage-wie-diese",
+      "title": "Tage wie diese",
+      "artist": "Die Toten Hosen",
+      "genre": "Rock"
+    },
+    {
+      "id": "dancing-queen",
+      "title": "Dancing Queen",
+      "artist": "ABBA",
+      "genre": "Disco"
+    },
+    {
+      "id": "september",
+      "title": "September",
+      "artist": "Trolls",
       "genre": "Pop"
     },
     {
       "id": "man-in-the-mirror",
       "title": "Man in the Mirror",
-      "artist": "Scary Pockets & Rozzi (Michael Jackson)",
-      "genre": "Funk"
-    },
-    {
-      "id": "if-i-aint-got-you",
-      "title": "If I Ain't Got You",
-      "artist": "Alicia Keys",
-      "genre": "R&B"
-    },
-    {
-      "id": "confetti",
-      "title": "Confetti",
-      "artist": "Tori Kelly",
-      "genre": "Soul-Pop"
-    },
-    {
-      "id": "every-breath-you-take",
-      "title": "Every Breath You Take",
-      "artist": "Karen Souza (The Police)",
-      "genre": "Jazz"
-    },
-    {
-      "id": "aint-no-sunshine",
-      "title": "Ain't No Sunshine",
-      "artist": "Karen Souza (Bill Withers)",
-      "genre": "Jazz"
-    },
-    {
-      "id": "forget-me",
-      "title": "Forget Me",
-      "artist": "Lewis Capaldi",
+      "artist": "Michael Jackson",
       "genre": "Pop"
     },
     {
-      "id": "everybody-wants-to-rule-the-world",
-      "title": "Everybody Wants to Rule the World",
-      "artist": "Scary Pockets & Cory Henry (Tears for Fears)",
+      "id": "superstition",
+      "title": "Superstition",
+      "artist": "Stevie Wonder",
       "genre": "Funk"
     },
     {
-      "id": "lets-stay-together",
-      "title": "Let's Stay Together",
-      "artist": "Michael McDonald & David Garfield (Al Green)",
-      "genre": "Soul"
+      "id": "a-sky-full-of-stars",
+      "title": "A Sky Full of Stars",
+      "artist": "Coldplay",
+      "genre": "Dance-Pop"
     },
     {
-      "id": "human-nature",
-      "title": "Human Nature",
-      "artist": "Boyce Avenue (Michael Jackson)",
-      "genre": "Acoustic Pop"
+      "id": "the-time-of-my-life",
+      "title": "(I've Had) The Time of My Life",
+      "artist": "Bill Medley & Jennifer Warnes",
+      "genre": "Pop"
+    },
+    {
+      "id": "samba-de-janeiro",
+      "title": "Samba de Janeiro",
+      "artist": "Bellini",
+      "genre": "Latin Dance"
+    },
+    {
+      "id": "freed-from-desire",
+      "title": "Freed from Desire",
+      "artist": "Gala",
+      "genre": "Eurodance"
+    },
+    {
+      "id": "ein-kompliment",
+      "title": "Ein Kompliment",
+      "artist": "Sportfreunde Stiller",
+      "genre": "Rock"
+    },
+    {
+      "id": "junge",
+      "title": "Junge",
+      "artist": "Die Ärzte",
+      "genre": "Punkrock"
+    },
+    {
+      "id": "wonderwall",
+      "title": "Wonderwall",
+      "artist": "Oasis",
+      "genre": "Britpop"
+    },
+    {
+      "id": "angels",
+      "title": "Angels",
+      "artist": "Robbie Williams",
+      "genre": "Pop-Rock"
+    },
+    {
+      "id": "hero",
+      "title": "Hero",
+      "artist": "Mariah Carey",
+      "genre": "Pop"
+    },
+    {
+      "id": "careless-whisper",
+      "title": "Careless Whisper",
+      "artist": "George Michael (Wham!)",
+      "genre": "Pop"
+    },
+    {
+      "id": "bella-napoli",
+      "title": "Bella Napoli",
+      "artist": "Roy Bianco & Die Abbruzanti Boys",
+      "genre": "Schlager"
+    },
+    {
+      "id": "narcotic",
+      "title": "Narcotic",
+      "artist": "Liquido",
+      "genre": "Rock"
     }
   ]
 }
-
